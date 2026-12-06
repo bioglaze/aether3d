@@ -56,28 +56,38 @@ int main( int argCount, char* args[] )
         }
     }
 
+    unsigned fileCount = 0;
+    
     // 1st pass: Determine file sizes.    
     for (auto& file : fileList)
     {
         std::ifstream ifs( file.path );
-        ifs.seekg( 0, std::ios::end );
-        file.dataSize = static_cast< unsigned >( ifs.tellg() );
+
+        if (ifs.is_open())
+        {
+            ifs.seekg( 0, std::ios::end );
+            file.dataSize = static_cast< unsigned >( ifs.tellg() );
+            ++fileCount;
+        }
     }
     
     std::ofstream ofs( args[ 2 ], std::ios::out | std::ios::binary );
-    const unsigned listLength = static_cast< unsigned >( fileList.size() );
-    ofs.write( (char*)&listLength, 4 );
+    ofs.write( (char*)&fileCount, 4 );
 
     for (const auto& file : fileList)
     {
-        char path[ MaxPathLength ] = { 0 };
-        std::strcpy( path, file.path.c_str() );
-        ofs.write( (char*)path, MaxPathLength );
-        ofs.write( (char*)&file.dataSize, 4 );
-        std::vector< unsigned char > data;
         std::ifstream ifs( file.path, std::ifstream::binary );
-        data.assign( std::istreambuf_iterator< char >( ifs ), std::istreambuf_iterator< char >() );
-        ofs.write( (char*)data.data(), data.size() );
+
+        if (ifs.is_open())
+        {
+            char path[ MaxPathLength ] = { 0 };
+            std::strcpy( path, file.path.c_str() );
+            ofs.write( (char*)path, MaxPathLength );
+            ofs.write( (char*)&file.dataSize, 4 );
+            std::vector< unsigned char > data;
+            data.assign( std::istreambuf_iterator< char >( ifs ), std::istreambuf_iterator< char >() );
+            ofs.write( (char*)data.data(), data.size() );
+        }
     }
 
     return 0;
