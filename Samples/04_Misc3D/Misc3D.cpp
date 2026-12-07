@@ -40,7 +40,7 @@ constexpr bool TestShadowsSpot = false;
 constexpr bool TestShadowsPoint = false;
 constexpr bool TestForwardPlus = false;
 constexpr bool TestBloom = false;
-constexpr bool TestSSAO = false;
+constexpr bool TestSSAO = true;
 constexpr bool TestSponza = true;
 
 using namespace ae3d;
@@ -299,7 +299,7 @@ void RenderSSAO( int width, int height, int postHeight )
 #endif
     ssaoShader.SetProjectionMatrix( camera.GetComponent<CameraComponent>()->GetProjection() );
     ssaoShader.Begin();
-    ssaoShader.Dispatch( width / 8, height / 8, 1, "SSAO" );
+    ssaoShader.Dispatch( (width + 7) / 8, (height + 7) / 8, 1, "SSAO" );
     ssaoShader.End();
     ssaoTex.SetLayout( TextureLayout::ShaderRead );
 
@@ -436,9 +436,8 @@ void InitRenderTextures( int width, int height )
 
     for (int i = 0; i < noiseDim * noiseDim; ++i)
     {
-        Vec3 dir = Vec3( (Random100() / 100.0f), (Random100() / 100.0f), 0 ).Normalized();
-        dir.x = abs( dir.x ) * 2 - 1;
-        dir.y = abs( dir.y ) * 2 - 1;
+        const float angle = (Random100() / 100.0f) * 360.0f;
+        const Vec3 dir = Vec3( cos( angle ), sin( angle ), 0 );
         noiseData[ i ].x = dir.x;
         noiseData[ i ].y = dir.y;
         noiseData[ i ].z = 0;
@@ -968,12 +967,12 @@ int main()
 	scene.Add( &transCube1 );
     
     AudioClip audioClip;
-    audioClip.Load( FileSystem::FileContents( "skuzi.ogg" ) );
+    audioClip.Load( FileSystem::FileContents( "sine340.wav" ) );
     
     cube.AddComponent<AudioSourceComponent>();
     cube.GetComponent<AudioSourceComponent>()->SetClipId( audioClip.GetId() );
     cube.GetComponent<AudioSourceComponent>()->Set3D( true );
-    cube.GetComponent<AudioSourceComponent>()->Play();
+    //cube.GetComponent<AudioSourceComponent>()->Play();
 
     bool quit = false;
     
