@@ -89,7 +89,7 @@ void LoadOgg( const ae3d::FileSystem::FileContentsData& clipData, ClipInfo& info
     int samplerate = 0;
     const int len = stb_vorbis_decode_memory( clipData.data.data(), static_cast< int >( clipData.data.size() ), &channels, &samplerate, &decoded );
     
-    if (len == 0)
+    if (len < 0)
     {
         ae3d::System::Print( "AudioSystem: Could not open %s\n", clipData.path.c_str() );
         return;
@@ -106,6 +106,7 @@ void LoadOgg( const ae3d::FileSystem::FileContentsData& clipData, ClipInfo& info
     info.lengthInSeconds = stb_vorbis_stream_length_in_seconds( vorbis );
 
     free( decoded );
+    stb_vorbis_close( vorbis );
     CheckOpenALError("Loading ogg");
 }
 
@@ -179,8 +180,8 @@ void LoadWav( const ae3d::FileSystem::FileContentsData& clipData, ClipInfo& info
     
     ifs.read( (char*)&wav.subchunk2ID, 4 );
     
-    if (wav.subchunk2ID[0] != 'd' && wav.subchunk2ID[1] != 'a' &&
-        wav.subchunk2ID[2] != 't' && wav.subchunk2ID[3] != 'a')
+    if (wav.subchunk2ID[0] != 'd' || wav.subchunk2ID[1] != 'a' ||
+        wav.subchunk2ID[2] != 't' || wav.subchunk2ID[3] != 'a')
     {
         ae3d::System::Print( "%s does not contain data chunk!\n", clipData.path.c_str() );
         return;
