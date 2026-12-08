@@ -9,6 +9,8 @@ float ssaoInternal( float3x3 kernelBasis, float3 originPos, float radius, consta
                     texture2d<float, access::read> depthNormalsTexture )
 {
     float occlusion = 0.0f;
+    float samplesTaken = 0.0f;
+    int depthWidth = depthNormalsTexture.get_width(), depthHeight = depthNormalsTexture.get_height();
 
     for (int i = 0; i < uniforms.kernelSize; ++i)
     {
@@ -20,23 +22,19 @@ float ssaoInternal( float3x3 kernelBasis, float3 originPos, float radius, consta
         offset.xy /= offset.w; // only need xy
         offset.xy = offset.xy * 0.5f + 0.5f; // scale/bias to texcoords
 
-        int depthWidth = depthNormalsTexture.get_width(), depthHeight = depthNormalsTexture.get_height();
         float sampleDepth = -depthNormalsTexture.read( uint2( offset.xy * float2( depthWidth, depthHeight ) ), 0 ).r;
 
-        const float diff = abs( originPos.z - sampleDepth );
-        if (diff < 0.0001f)
-        {
-            occlusion += (sampleDepth < (samplePos.z - 0.025f) ? 1.0f : 0.0f);
-            continue;
-        }
+        float diff = abs( originPos.z - sampleDepth );
+        diff = max( diff, 1e-4 );
         
         float rangeCheck = smoothstep( 0.0f, 1.0f, radius / diff );
         occlusion += (sampleDepth < (samplePos.z - 0.025f) ? 1.0f : 0.0f) * rangeCheck;
+        ++samplesTaken;
     }
 
-    occlusion = 1.0f - (occlusion / float( uniforms.kernelSize ));
+    occlusion = 1.0f - occlusion / samplesTaken;
     float uPower = 1.8f;
-    return pow( occlusion, uPower );
+    return pow( max( occlusion, 0.3f ), uPower );
 }
 
 // Normally argument "dipatchGridDim" is parsed through a constant buffer. However, if for some reason it is a
@@ -144,6 +142,10 @@ kernel void ssao(
     
     // get view space normal:
     float3 normal = -normalize( depthNormalsTexture.read( uint2( gid ), 0 ).gba );
+    if (dot( normal, normal ) < 1e-8f)
+    {
+        outTexture.write( float4( 1, 1, 1, 1 ), gid );
+    }
     
     // construct kernel basis matrix:
     float3 rvec = normalize( float3( noiseTexture.read( uint2( gid.x % 64, gid.y % 64 ), 0 ).rg, 0 ) );

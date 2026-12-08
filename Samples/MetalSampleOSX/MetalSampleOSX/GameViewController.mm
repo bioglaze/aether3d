@@ -36,13 +36,13 @@
 #import "TransformComponent.hpp"
 #import "Window.hpp"
 
-const bool TestForwardPlus = true;
+const bool TestForwardPlus = false;
 const bool TestBloom = false;
-const bool TestSSAO = false;
+const bool TestSSAO = true;
 const bool TestShadowsDir = false;
 const bool TestShadowsSpot = false;
 const bool TestShadowsPoint = false;
-const bool TestRenderTexture2D = true;
+const bool TestRenderTexture2D = false;
 const bool TestRenderTextureCube = false;
 const bool TestFPSMovement = true;
 //#define TEST_NUKLEAR_UI
@@ -386,12 +386,10 @@ using namespace ae3d;
 
     for (int i = 0; i < noiseDim * noiseDim; ++i)
     {
-        Vec3 dir = Vec3( (Random100() / 100.0f), (Random100() / 100.0f), 0 ).Normalized();
-        dir.x = abs( dir.x ) * 2 - 1;
-        dir.y = abs( dir.y ) * 2 - 1;
-
-        noiseData[ i ].x = dir.x;
-        noiseData[ i ].y = dir.y;
+        float angle = (Random100() / 100.0f) * 360.0f;
+        
+        noiseData[ i ].x = cos( angle * M_PI / 180.0f );
+        noiseData[ i ].y = sin( angle * M_PI / 180.0f );
         noiseData[ i ].z = 0;
         noiseData[ i ].w = 0;
     }
@@ -732,7 +730,7 @@ using namespace ae3d;
     scene.Add( &spriteContainer );
     scene.Add( &textSDF );
     scene.Add( &text );
-    //scene.Add( &animatedGo );
+    scene.Add( &animatedGo );
 
     if (TestShadowsPoint)
     {
