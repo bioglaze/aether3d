@@ -151,7 +151,7 @@ void LoadObj( const std::string& path )
     // Reads meshes.
     while (!ifs.eof())
     {
-        getline(ifs, line);
+        getline( ifs, line );
 
         if (ifs.eof())
         {
@@ -160,8 +160,12 @@ void LoadObj( const std::string& path )
 
         stm.clear();
         stm.str(line);
-        stm >> preamble;
 
+        if (!(stm >> preamble))
+        {
+            continue;
+        }
+        
         // Object name.
         if (preamble == "o" || preamble == "g")
         {
