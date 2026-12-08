@@ -1108,6 +1108,12 @@ void WriteAe3d( const std::string& aOutFile, VertexFormat vertexFormat )
             std::cerr << "WriteAe3d: Unhandled Vertex format!" << std::endl;
             exit( 1 );
         }
+
+        if (gMeshes[ m ].indices.size() > 65536)
+        {
+            std::cerr << "WriteAe3d: Too many indices!" << std::endl;
+            exit( 1 );
+        }
         
         // Writes # of indices.
         const unsigned short indexCount = (unsigned short)gMeshes[m].indices.size();
