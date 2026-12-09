@@ -262,7 +262,7 @@ void Matrix44::MakeProjection2( float fovDegrees, float aspect, float nearDepth,
     InitFrom( &proj[ 0 ] );
 }
 
-#if RENDERER_VULKAN
+#if RENDERER_VULKAN || RENDERER_D3D12
 void Matrix44::MakeProjection( float fovDegrees, float aspect, float nearDepth, float farDepth )
 {
     const float f = 1.0f / tanf( (0.5f * fovDegrees) * (float)M_PI / 180.0f );
@@ -286,10 +286,10 @@ void Matrix44::MakeProjection( float left, float right, float bottom, float top,
 
     const float proj[] =
     {
-            2.0f / (right - left), 0.0f, 0.0f, 0.0f,
-            0.0f, 2.0f / (bottom - top), 0.0f, 0.0f,
-            0.0f, 0.0f, 1.0f / (nearDepth - farDepth), 0.0f,
-            tx, ty, tz, 1.0f
+        2.0f / (right - left), 0.0f, 0.0f, 0.0f,
+        0.0f, 2.0f / (bottom - top), 0.0f, 0.0f,
+        0.0f, 0.0f, 1.0f / (nearDepth - farDepth), 0.0f,
+        tx, ty, tz, 1.0f
     };
 
     InitFrom( &proj[ 0 ] );

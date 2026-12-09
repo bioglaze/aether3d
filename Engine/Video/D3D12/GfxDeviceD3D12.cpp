@@ -757,7 +757,7 @@ void CreatePSO( ae3d::VertexBuffer::VertexFormat vertexFormat, ae3d::Shader& sha
     descRaster.DepthBiasClamp = 0;
     descRaster.DepthClipEnable = TRUE;
     descRaster.FillMode = fillMode == ae3d::GfxDevice::FillMode::Solid ? D3D12_FILL_MODE_SOLID : D3D12_FILL_MODE_WIREFRAME;
-    descRaster.FrontCounterClockwise = TRUE;
+    descRaster.FrontCounterClockwise = FALSE;
     descRaster.MultisampleEnable = sampleCount > 1;
     descRaster.SlopeScaledDepthBias = 0;
 

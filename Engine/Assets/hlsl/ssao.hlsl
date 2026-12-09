@@ -19,11 +19,11 @@ float ssao( float3x3 tangentToView, float3 originPosVS, float radius, int kernel
         }
         offset.xy /= offset.w; // only need xy
         offset.xy = offset.xy * 0.5f + 0.5f; // scale/bias to texcoords
-#if !VULKAN
+//#if !VULKAN
 
-#else
+//#else
         offset.y = 1 - offset.y;
-#endif
+//#endif
         int2 texel = int2( offset.xy * depthTexDim );
         if (any( texel < 0 ) || any( texel >= int2( depthTexDim ) ) )
         {
