@@ -40,7 +40,7 @@ constexpr bool TestShadowsSpot = false;
 constexpr bool TestShadowsPoint = false;
 constexpr bool TestForwardPlus = false;
 constexpr bool TestBloom = false;
-constexpr bool TestSSAO = true;
+constexpr bool TestSSAO = false;
 constexpr bool TestSponza = true;
 
 using namespace ae3d;
@@ -437,7 +437,7 @@ void InitRenderTextures( int width, int height )
     for (int i = 0; i < noiseDim * noiseDim; ++i)
     {
         const float angle = (Random100() / 100.0f) * 360.0f;
-        const Vec3 dir = Vec3( cos( angle ), sin( angle ), 0 );
+        const Vec3 dir = Vec3( cos( angle * 3.14159f / 180.0f ), sin( angle * 3.14159f / 180.0f ), 0 );
         noiseData[ i ].x = dir.x;
         noiseData[ i ].y = dir.y;
         noiseData[ i ].z = 0;
