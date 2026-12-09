@@ -21,7 +21,8 @@ float ssaoInternal( float3x3 kernelBasis, float3 originPos, float radius, consta
         float4 offset = uniforms.viewToClip * float4( samplePos, 1.0f );
         offset.xy /= offset.w; // only need xy
         offset.xy = offset.xy * 0.5f + 0.5f; // scale/bias to texcoords
-
+        offset.y = 1 - offset.y;
+        
         float sampleDepth = -depthNormalsTexture.read( uint2( offset.xy * float2( depthWidth, depthHeight ) ), 0 ).r;
 
         float diff = abs( originPos.z - sampleDepth );

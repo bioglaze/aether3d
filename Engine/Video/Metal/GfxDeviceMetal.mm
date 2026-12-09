@@ -900,7 +900,7 @@ void ae3d::GfxDevice::BeginBackBufferEncoding()
 
         renderEncoder = [commandBuffer renderCommandEncoderWithDescriptor:renderPassDescriptor];
         renderEncoder.label = @"BackBufferRenderEncoder";
-        [renderEncoder setFrontFacingWinding:MTLWindingCounterClockwise];
+        [renderEncoder setFrontFacingWinding:MTLWindingClockwise];
     }
     else
     {
@@ -963,7 +963,7 @@ void ae3d::GfxDevice::SetRenderTarget( ae3d::RenderTexture* renderTexture, unsig
 
     renderEncoder = [commandBuffer renderCommandEncoderWithDescriptor:renderPassDescriptorFBO];
     renderEncoder.label = [NSString stringWithUTF8String:renderTexture->GetName()];
-    [renderEncoder setFrontFacingWinding:MTLWindingCounterClockwise];
+    [renderEncoder setFrontFacingWinding:MTLWindingClockwise];
 
     GfxDeviceGlobal::currentRenderTargetDataType = renderTexture->GetDataType();
     GfxDeviceGlobal::cachedPSO = nil;

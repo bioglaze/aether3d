@@ -247,22 +247,6 @@ void Matrix44::MakeIdentity()
     m[ 15 ] = 1;
 }
 
-void Matrix44::MakeProjection2( float fovDegrees, float aspect, float nearDepth, float farDepth )
-{
-    const float f = 1.0f / tanf( (0.5f * fovDegrees) * (float)M_PI / 180.0f );
-
-    const float proj[] =
-    {
-        f / aspect, 0, 0,  0,
-        0, -f, 0,  0,
-        0, 0, farDepth / (nearDepth - farDepth), -1,
-        0, 0, (nearDepth * farDepth) / (nearDepth - farDepth),  0
-    };
-
-    InitFrom( &proj[ 0 ] );
-}
-
-#if RENDERER_VULKAN || RENDERER_D3D12
 void Matrix44::MakeProjection( float fovDegrees, float aspect, float nearDepth, float farDepth )
 {
     const float f = 1.0f / tanf( (0.5f * fovDegrees) * (float)M_PI / 180.0f );
@@ -294,52 +278,6 @@ void Matrix44::MakeProjection( float left, float right, float bottom, float top,
 
     InitFrom( &proj[ 0 ] );
 }
-
-#else
-
-void Matrix44::MakeProjection( float fovDegrees, float aspect, float nearDepth, float farDepth )
-{
-    const float top = tanf( fovDegrees * ((float)( M_PI ) / 360.0f) ) * nearDepth;
-    const float bottom = -top;
-    const float left = aspect * bottom;
-    const float right = aspect * top;
-
-    const float x = (2 * nearDepth) / (right - left);
-    const float y = (2 * nearDepth) / (top - bottom);
-    const float a = (right + left)  / (right - left);
-    const float b = (top + bottom)  / (top - bottom);
-
-    const float c = -(farDepth + nearDepth) / (farDepth - nearDepth);
-    const float d = -(2 * farDepth * nearDepth) / (farDepth - nearDepth);
-
-    const float proj[] =
-    {
-        x, 0, 0,  0,
-        0, y, 0,  0,
-        a, b, c, -1,
-        0, 0, d,  0
-    };
-
-    InitFrom( &proj[ 0 ] );
-}
-
-void Matrix44::MakeProjection( float left, float right, float bottom, float top, float nearDepth, float farDepth )
-{
-    const float tx = -((right + left) / (right - left));
-    const float ty = -((top + bottom) / (top - bottom));
-    const float tz = -((farDepth + nearDepth) / (farDepth - nearDepth));
-
-    const float ortho[ 16 ] =
-    {
-        2.0f / (right - left), 0.0f, 0.0f, 0.0f,
-        0.0f, 2.0f / (top - bottom), 0.0f, 0.0f,
-        0.0f, 0.0f, -2.0f / (farDepth - nearDepth), 0.0f,
-        tx, ty, tz, 1.0f
-    };
-
-    InitFrom( ortho );
-}
-#endif
 
 void Matrix44::MakeLookAt( const Vec3& eye, const Vec3& center, const Vec3& up )
 {

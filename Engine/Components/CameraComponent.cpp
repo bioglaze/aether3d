@@ -70,7 +70,7 @@ void ae3d::CameraComponent::SetProjection2( float aFovDegrees, float aAspect, fl
     farp = aFar;
     fovDegrees = aFovDegrees;
     aspect = aAspect;
-    viewToClip.MakeProjection2( fovDegrees, aspect, aNear, aFar );
+    viewToClip.MakeProjection( fovDegrees, aspect, aNear, aFar );
 }
 
 void ae3d::CameraComponent::SetProjection( const Matrix44& proj )
