@@ -613,6 +613,9 @@ void CreateMSAA()
 
 void CreateSamplers()
 {
+    D3D12_CPU_DESCRIPTOR_HANDLE handleCPU = DescriptorHeapManager::GetSamplerHeap()->GetCPUDescriptorHandleForHeapStart();
+    D3D12_GPU_DESCRIPTOR_HANDLE handleGPU = DescriptorHeapManager::GetSamplerHeap()->GetGPUDescriptorHandleForHeapStart();
+
     for (int samplerIndex = 0; samplerIndex < 4; ++samplerIndex)
     {
         D3D12_SAMPLER_DESC descSampler = {};
@@ -626,9 +629,6 @@ void CreateSamplers()
         descSampler.MaxAnisotropy = UINT( std::pow( 2, samplerIndex ) );
         descSampler.ComparisonFunc = D3D12_COMPARISON_FUNC_NEVER;
         
-        D3D12_CPU_DESCRIPTOR_HANDLE handleCPU = DescriptorHeapManager::GetSamplerHeap()->GetCPUDescriptorHandleForHeapStart();
-        D3D12_GPU_DESCRIPTOR_HANDLE handleGPU = DescriptorHeapManager::GetSamplerHeap()->GetGPUDescriptorHandleForHeapStart();
-
         GfxDeviceGlobal::samplers[ samplerIndex ].linearRepeatCPU = handleCPU;
         GfxDeviceGlobal::samplers[ samplerIndex ].linearRepeatGPU = handleGPU;
         GfxDeviceGlobal::device->CreateSampler( &descSampler, GfxDeviceGlobal::samplers[ samplerIndex ].linearRepeatCPU );
@@ -636,9 +636,9 @@ void CreateSamplers()
         handleGPU.ptr += GfxDeviceGlobal::device->GetDescriptorHandleIncrementSize( D3D12_DESCRIPTOR_HEAP_TYPE_SAMPLER );
 
         descSampler.Filter = samplerIndex == 0 ? D3D12_FILTER_MIN_MAG_MIP_LINEAR : D3D12_FILTER_ANISOTROPIC;
-        descSampler.AddressU = D3D12_TEXTURE_ADDRESS_MODE_BORDER;
-        descSampler.AddressV = D3D12_TEXTURE_ADDRESS_MODE_BORDER;
-        descSampler.AddressW = D3D12_TEXTURE_ADDRESS_MODE_BORDER;
+        descSampler.AddressU = D3D12_TEXTURE_ADDRESS_MODE_CLAMP;
+        descSampler.AddressV = D3D12_TEXTURE_ADDRESS_MODE_CLAMP;
+        descSampler.AddressW = D3D12_TEXTURE_ADDRESS_MODE_CLAMP;
 
         GfxDeviceGlobal::samplers[ samplerIndex ].linearClampCPU = handleCPU;
         GfxDeviceGlobal::samplers[ samplerIndex ].linearClampGPU = handleGPU;
