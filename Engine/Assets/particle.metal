@@ -138,7 +138,7 @@ kernel void particle_draw(
     int nextParticleIndex = perTileParticleIndexBuffer[ index ];
 
     float4 color = inTexture.read( gid );
-    //float depth = inTextureDepth.read( gid ).r;
+    float depth = inTextureDepth.read( gid ).r;
     
     while (nextParticleIndex != PARTICLE_INDEX_BUFFER_SENTINEL)
     {
@@ -148,7 +148,8 @@ kernel void particle_draw(
 
         float dist = distance( particles[ particleIndex ].clipPosition.xy, (float2)gid.xy );
         const float radius = particles[ particleIndex ].positionAndSize.w;
-        if (dist < radius /*&& particles[ particleIndex ].clipPosition.z / particles[ particleIndex ].clipPosition.w < depth*/)
+        if (dist < radius && particles[ particleIndex ].clipPosition.w > 0 &&
+            particles[ particleIndex ].clipPosition.z / particles[ particleIndex ].clipPosition.w < depth)
         {
             color = particles[ particleIndex ].color;
         }
