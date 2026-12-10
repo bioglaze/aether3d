@@ -463,6 +463,7 @@ void ae3d::RenderTexture::CreateCube( int aDimension, DataType aDataType, Textur
     dataType = aDataType;
     handle = 1;
     isCreated = true;
+    sampleCount = 1;
 
     if (dataType == DataType::UByte)
     {
@@ -489,7 +490,7 @@ void ae3d::RenderTexture::CreateCube( int aDimension, DataType aDataType, Textur
         System::Print( "Unhandled format in cube render texture\n" );
         colorFormat = VK_FORMAT_B8G8R8A8_UNORM;
     }
-
+    
     VkImageCreateInfo colorImage = {};
     colorImage.sType = VK_STRUCTURE_TYPE_IMAGE_CREATE_INFO;
     colorImage.imageType = VK_IMAGE_TYPE_2D;
@@ -499,7 +500,7 @@ void ae3d::RenderTexture::CreateCube( int aDimension, DataType aDataType, Textur
     colorImage.extent.depth = 1;
     colorImage.mipLevels = 1;
     colorImage.arrayLayers = 6;
-    colorImage.samples = GfxDeviceGlobal::msaaSampleBits;
+    colorImage.samples = VK_SAMPLE_COUNT_1_BIT;
     colorImage.tiling = VK_IMAGE_TILING_OPTIMAL;
     colorImage.usage = VK_IMAGE_USAGE_COLOR_ATTACHMENT_BIT | VK_IMAGE_USAGE_TRANSFER_SRC_BIT | VK_IMAGE_USAGE_SAMPLED_BIT;
     colorImage.flags = VK_IMAGE_CREATE_CUBE_COMPATIBLE_BIT;
