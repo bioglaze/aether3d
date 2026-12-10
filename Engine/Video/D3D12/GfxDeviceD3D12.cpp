@@ -296,19 +296,21 @@ void GpuCrashHandler()
             ae3d::System::Print( "Command Queue: %s\n", output.pHeadAutoBreadcrumbNode->pCommandQueueDebugNameA );
             ae3d::System::Print( "Command List: %s\n", output.pHeadAutoBreadcrumbNode->pCommandListDebugNameA );
 
-            const D3D12_AUTO_BREADCRUMB_NODE1* node = output.pHeadAutoBreadcrumbNode->pNext;
+            const D3D12_AUTO_BREADCRUMB_NODE1* node = output.pHeadAutoBreadcrumbNode;
             
             while (node != nullptr)
             {
                 ae3d::System::Print( "Command history:\n" );
 
-                for (unsigned i = 0; i < output.pHeadAutoBreadcrumbNode->BreadcrumbCount; ++i)
+                for (unsigned i = 0; i < node->BreadcrumbCount; ++i)
                 {
-                    ae3d::System::Print( "Command: %s\n", BreadcrumbOpToString( output.pHeadAutoBreadcrumbNode->pCommandHistory[ i ] ));
+                    ae3d::System::Print( "Command: %s\n", node->pCommandHistory[ i ] );
                 }
 
                 node = node->pNext;
             }
+
+            ae3d::System::Print( "Last command: %s\n", BreadcrumbOpToString( output.pHeadAutoBreadcrumbNode->pCommandHistory[ *output.pHeadAutoBreadcrumbNode->pLastBreadcrumbValue ] ) );
         }
 
         D3D12_DRED_PAGE_FAULT_OUTPUT1 pageFaultOutput;
