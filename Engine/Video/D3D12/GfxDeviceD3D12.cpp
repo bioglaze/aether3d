@@ -75,7 +75,7 @@ namespace ae3d
     {
         unsigned backBufferWidth;
         unsigned backBufferHeight;
-        const int computeHeapCount = 8;
+        const int computeHeapCount = 16;
     }
 }
 
