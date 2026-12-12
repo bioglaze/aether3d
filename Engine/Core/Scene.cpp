@@ -259,7 +259,7 @@ void ae3d::Scene::RenderDepthAndNormalsForAllCameras( std::vector< GameObject* >
             Matrix44 view;
             // TODO: Maybe add a VR flag into camera to select between HMD and normal pose.
 #if defined( AE3D_OPENVR )
-            view = cameraGo->GetComponent< TransformComponent >()->GetVrView();
+            view = camera->GetComponent< TransformComponent >()->GetVrView();
             position = Global::vrEyePosition;
             fovDegrees = GetVRFov();
 #else
