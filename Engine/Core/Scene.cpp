@@ -1384,6 +1384,16 @@ ae3d::Scene::DeserializeResult ae3d::Scene::Deserialize( const FileSystem::FileC
             
             outGameObjects.back().AddComponent< DecalRendererComponent >();
         }
+        else if (token == "textrenderer")
+        {
+            if (outGameObjects.empty())
+            {
+                System::Print( "Failed to parse %s at line %d: found textrenderer but there are no game objects defined before this line.\n", serialized.path.c_str(), lineNo );
+                return DeserializeResult::ParseError;
+            }
+            
+            outGameObjects.back().AddComponent< TextRendererComponent >();
+        }
         else if (token == "spotlight")
         {
             if (outGameObjects.empty())
@@ -1942,6 +1952,21 @@ ae3d::Scene::DeserializeResult ae3d::Scene::Deserialize( const FileSystem::FileC
             else
             {
                 System::Print( "Found \"color\" at line %d but there is no light before this line!\n", lineNo );
+            }
+        }
+        else if (token == "textcolor")
+        {
+            Vec4 color;
+
+            lineStream >> color.x >> color.y >> color.z >> color.w;
+
+            if (outGameObjects.back().GetComponent< TextRendererComponent >())
+            {
+                outGameObjects.back().GetComponent< TextRendererComponent >()->SetColor( color );
+            }
+            else
+            {
+                System::Print( "Found \"textcolor\" at line %d but there is no text renderer before this line!\n", lineNo );
             }
         }
         else if (token == "shaders")

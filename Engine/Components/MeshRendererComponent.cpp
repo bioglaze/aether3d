@@ -43,6 +43,11 @@ unsigned ae3d::MeshRendererComponent::New()
 
 Material* ae3d::MeshRendererComponent::GetMaterial( int subMeshIndex )
 {
+    if (subMeshIndex < 0)
+    {
+        return nullptr;
+    }
+    
     return subMeshIndex < (int)materials.count ? materials[ subMeshIndex ] : nullptr;
 }
 
@@ -145,6 +150,12 @@ void ae3d::MeshRendererComponent::ApplySkin( unsigned subMeshIndex )
 
     if (!subMeshes[ subMeshIndex ].joints.empty())
     {
+        if (subMeshes[ subMeshIndex ].joints.size() > 80)
+        {
+            System::Print( "Mesh has too many joints! Max is 80.\n" );
+            return;
+        }
+        
         for (std::size_t j = 0; j < subMeshes[ subMeshIndex ].joints.size(); ++j)
         {
             const auto& joint = subMeshes[ subMeshIndex ].joints[ j ];
