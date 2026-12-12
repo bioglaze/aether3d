@@ -1969,6 +1969,21 @@ ae3d::Scene::DeserializeResult ae3d::Scene::Deserialize( const FileSystem::FileC
                 System::Print( "Found \"textcolor\" at line %d but there is no text renderer before this line!\n", lineNo );
             }
         }
+        else if (token == "particlecolor")
+        {
+            Vec3 color;
+
+            lineStream >> color.x >> color.y >> color.z;
+
+            if (outGameObjects.back().GetComponent< ParticleSystemComponent >())
+            {
+                outGameObjects.back().GetComponent< ParticleSystemComponent >()->SetColor( color.x, color.y, color.z );
+            }
+            else
+            {
+                System::Print( "Found \"particlecolor\" at line %d but there is no particle system before this line!\n", lineNo );
+            }
+        }
         else if (token == "shaders")
         {
             if (currentMaterialName.empty())

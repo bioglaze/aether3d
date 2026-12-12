@@ -195,7 +195,7 @@ std::string GetSerialized( ae3d::ParticleSystemComponent* component )
     std::string str( "particlesystem\n" );
     float r, g, b;
     component->GetColor( r, g, b );
-    str += "color " + std::to_string( r ) + " " + std::to_string( g ) + " " + std::to_string( b ) + "\n";
+    str += "particlecolor " + std::to_string( r ) + " " + std::to_string( g ) + " " + std::to_string( b ) + "\n";
     str += "particlesystem_enabled " + std::to_string( (int)component->IsEnabled() ) + "\n\n\n";
     
     return str;
