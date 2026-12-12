@@ -282,6 +282,7 @@ void ae3d::SpriteRendererComponent::Clear()
 {
     m().opaqueRenderQueue.Clear();
     m().transparentRenderQueue.Clear();
+    m().spriteInfos.clear();
 }
 
 void ae3d::SpriteRendererComponent::SetTexture( TextureBase* aTexture, const Vec3& position, const Vec3& dimensionPixels,

@@ -1,6 +1,7 @@
 #include "AudioSystem.hpp"
 #include <sstream>
 #include <string>
+#include <vector>
 #include <cstdint>
 #include "AL/al.h"
 #include "AL/alc.h"
