@@ -102,19 +102,19 @@ unsigned ae3d::AudioSystem::GetClipIdForData( const FileSystem::FileContentsData
 
         AudioGlobal::clips[ clipId - 1 ].buffer = [ [AVAudioPCMBuffer alloc] initWithPCMFormat:format frameCapacity:len];
         
-        int16_t* bufferPointer16 = (int16_t *)[AudioGlobal::clips[ clipId - 1 ].buffer int16ChannelData];
-        int32_t* bufferPointer32 = (int32_t *)[AudioGlobal::clips[ clipId - 1 ].buffer int32ChannelData];
-        float* bufferPointerFloat = (float *)[AudioGlobal::clips[ clipId - 1 ].buffer floatChannelData];
+        int16_t** bufferPointer16 = (int16_t **)[AudioGlobal::clips[ clipId - 1 ].buffer int16ChannelData];
+        int32_t** bufferPointer32 = (int32_t **)[AudioGlobal::clips[ clipId - 1 ].buffer int32ChannelData];
+        float** bufferPointerFloat = (float **)[AudioGlobal::clips[ clipId - 1 ].buffer floatChannelData];
         int frameLength = [AudioGlobal::clips[ clipId - 1 ].buffer frameLength];
         ae3d::System::Print("max_frame_size: %d, frameLength: %d\n", vinfo.max_frame_size, frameLength);
 
         if (bufferPointer16)
         {
-            memcpy( bufferPointer16, decoded, len / 2 );
+            memcpy( *bufferPointer16, decoded, len / 2 );
         }
         else if (bufferPointer32)
         {
-            memcpy( bufferPointer32, decoded, len );
+            memcpy( *bufferPointer32, decoded, len );
         }
         else if (bufferPointerFloat)
         {
