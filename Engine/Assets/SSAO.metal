@@ -142,11 +142,14 @@ kernel void ssao(
     float3 originPos = viewDirection * originDepth;
     
     // get view space normal:
-    float3 normal = -normalize( depthNormalsTexture.read( uint2( gid ), 0 ).gba );
-    if (dot( normal, normal ) < 1e-8f)
+    float3 normalSample = depthNormalsTexture.read( uint2( gid ), 0 ).gba;
+    if (dot( normalSample, normalSample ) < 1e-8f)
     {
         outTexture.write( float4( 1, 1, 1, 1 ), gid );
+        return;
     }
+
+    float3 normal = -normalize( normalSample );
     
     // construct kernel basis matrix:
     float3 rvec = normalize( float3( noiseTexture.read( uint2( gid.x % 64, gid.y % 64 ), 0 ).rg, 0 ) );
