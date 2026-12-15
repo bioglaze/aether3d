@@ -75,8 +75,8 @@ void Frustum::SetProjection( float aLeft, float aRight, float aBottom, float aTo
     zNear = aNear;
     zFar  = aFar;
     
-    nearHeight = aTop - aBottom;
-    nearWidth  = aRight - aLeft;
+    nearHeight = (aTop - aBottom) * 0.5f;
+    nearWidth  = (aRight - aLeft) * 0.5f;
     farHeight  = nearHeight;
     farWidth   = nearWidth;
 }
