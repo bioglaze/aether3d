@@ -21,7 +21,7 @@ namespace GfxDeviceGlobal
     extern ID3D12Device* device;
     extern ID3D12GraphicsCommandList* graphicsCommandList;
     extern ID3D12RootSignature* rootSignatureCompute;
-    extern ID3D12DescriptorHeap* computeCbvSrvUavHeaps[ 8 ];
+    extern ID3D12DescriptorHeap* computeCbvSrvUavHeaps[ 16 ];
     extern ID3D12PipelineState* cachedPSO;
 	extern PerObjectUboStruct perObjectUboStruct;
 }

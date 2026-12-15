@@ -266,6 +266,9 @@ ae3d::SpriteRendererComponent& ae3d::SpriteRendererComponent::operator=( const S
 std::string ae3d::SpriteRendererComponent::GetSerialized() const
 {
     std::stringstream outStream;
+    std::locale c_locale( "C" );
+    outStream.imbue( c_locale );
+
     outStream << "spriterenderer\n";
     outStream << "spriterenderer_enabled " << (isEnabled ? "1" : "0") << "\n";
     
@@ -282,6 +285,7 @@ void ae3d::SpriteRendererComponent::Clear()
 {
     m().opaqueRenderQueue.Clear();
     m().transparentRenderQueue.Clear();
+    m().spriteInfos.clear();
 }
 
 void ae3d::SpriteRendererComponent::SetTexture( TextureBase* aTexture, const Vec3& position, const Vec3& dimensionPixels,

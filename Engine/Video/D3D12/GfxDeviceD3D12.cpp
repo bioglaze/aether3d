@@ -75,7 +75,7 @@ namespace ae3d
     {
         unsigned backBufferWidth;
         unsigned backBufferHeight;
-        const int computeHeapCount = 8;
+        const int computeHeapCount = 16;
     }
 }
 
@@ -132,6 +132,7 @@ struct TimerQuery
     std::uint64_t Start( const char* name );
     void End( std::uint64_t index );
     void UpdateProfile( std::uint64_t index, std::uint64_t* queryData );
+    float GetLatestTimeMS( std::uint64_t index ) const;
 
     ID3D12QueryHeap* queryHeap = nullptr;
     ID3D12Resource* queryBuffer = nullptr;
@@ -296,19 +297,21 @@ void GpuCrashHandler()
             ae3d::System::Print( "Command Queue: %s\n", output.pHeadAutoBreadcrumbNode->pCommandQueueDebugNameA );
             ae3d::System::Print( "Command List: %s\n", output.pHeadAutoBreadcrumbNode->pCommandListDebugNameA );
 
-            const D3D12_AUTO_BREADCRUMB_NODE1* node = output.pHeadAutoBreadcrumbNode->pNext;
+            const D3D12_AUTO_BREADCRUMB_NODE1* node = output.pHeadAutoBreadcrumbNode;
             
             while (node != nullptr)
             {
                 ae3d::System::Print( "Command history:\n" );
 
-                for (unsigned i = 0; i < output.pHeadAutoBreadcrumbNode->BreadcrumbCount; ++i)
+                for (unsigned i = 0; i < node->BreadcrumbCount; ++i)
                 {
-                    ae3d::System::Print( "Command: %s\n", BreadcrumbOpToString( output.pHeadAutoBreadcrumbNode->pCommandHistory[ i ] ));
+                    ae3d::System::Print( "Command: %s\n", node->pCommandHistory[ i ] );
                 }
 
                 node = node->pNext;
             }
+
+            ae3d::System::Print( "Last command: %s\n", BreadcrumbOpToString( output.pHeadAutoBreadcrumbNode->pCommandHistory[ *output.pHeadAutoBreadcrumbNode->pLastBreadcrumbValue ] ) );
         }
 
         D3D12_DRED_PAGE_FAULT_OUTPUT1 pageFaultOutput;
@@ -360,16 +363,14 @@ std::uint64_t TimerQuery::Start( const char* name )
     }
 
     auto& profileData = profiles[ index ];
-    //ae3d::System::Assert( !profileData.queryStarted, "Query must not be started" );
-    //ae3d::System::Assert( !profileData.queryEnded, "Query must not be ended" );
-	if( profileData.queryStarted )
-	{
-		return 0;
-	}
-	if( profileData.queryEnded )
-	{
-		return 0;
-	}
+    
+    // Already started, or already timed this frame (e.g. Begin/End called once per camera).
+    // Return this profile's own index so the matching End() is a no-op for it instead of
+    // affecting profile 0.
+    if (profileData.queryStarted || profileData.queryEnded)
+    {
+        return index;
+    }
 
     profileData.isActive = true;
     const UINT startQueryIndex = UINT( index * 2 );
@@ -410,6 +411,12 @@ void TimerQuery::UpdateProfile( std::uint64_t index, std::uint64_t* queryData )
 {
     ae3d::System::Assert( index < MaxNumTimers, "Too high query index" );
 
+    // Only profiles that were resolved this frame have fresh data in this frame's slot.
+    if (!profiles[ index ].queryEnded)
+    {
+        return;
+    }
+
     profiles[ index ].queryEnded = false;
     double time = 0;
 
@@ -430,6 +437,15 @@ void TimerQuery::UpdateProfile( std::uint64_t index, std::uint64_t* queryData )
     profiles[ index ].currSample = (profiles[ index ].currSample + 1) % ProfileData::filterSize;
 
     profiles[ index ].isActive = false;
+}
+
+float TimerQuery::GetLatestTimeMS( std::uint64_t index ) const
+{
+    ae3d::System::Assert( index < MaxNumTimers, "Too high query index" );
+
+    // currSample is the next slot to be written, so the newest sample is the one before it.
+    const ProfileData& profile = profiles[ index ];
+    return (float)profile.timeSamples[ (profile.currSample + ProfileData::filterSize - 1) % ProfileData::filterSize ];
 }
 
 namespace ae3d
@@ -657,12 +673,14 @@ void CreateSamplers()
         handleGPU.ptr += GfxDeviceGlobal::device->GetDescriptorHandleIncrementSize( D3D12_DESCRIPTOR_HEAP_TYPE_SAMPLER );
 
         descSampler.Filter = D3D12_FILTER_MIN_MAG_MIP_POINT;
-        descSampler.AddressU = D3D12_TEXTURE_ADDRESS_MODE_BORDER;
-        descSampler.AddressV = D3D12_TEXTURE_ADDRESS_MODE_BORDER;
-        descSampler.AddressW = D3D12_TEXTURE_ADDRESS_MODE_BORDER;
+        descSampler.AddressU = D3D12_TEXTURE_ADDRESS_MODE_CLAMP;
+        descSampler.AddressV = D3D12_TEXTURE_ADDRESS_MODE_CLAMP;
+        descSampler.AddressW = D3D12_TEXTURE_ADDRESS_MODE_CLAMP;
         GfxDeviceGlobal::samplers[ samplerIndex ].pointClampCPU = handleCPU;
         GfxDeviceGlobal::samplers[ samplerIndex ].pointClampGPU = handleGPU;
         GfxDeviceGlobal::device->CreateSampler( &descSampler, GfxDeviceGlobal::samplers[ samplerIndex ].pointClampCPU );
+        handleCPU.ptr += GfxDeviceGlobal::device->GetDescriptorHandleIncrementSize( D3D12_DESCRIPTOR_HEAP_TYPE_SAMPLER );
+        handleGPU.ptr += GfxDeviceGlobal::device->GetDescriptorHandleIncrementSize( D3D12_DESCRIPTOR_HEAP_TYPE_SAMPLER );
     }
 }
 
@@ -1319,7 +1337,7 @@ void ae3d::GfxDevice::BeginDepthNormalsGpuQuery()
 void ae3d::GfxDevice::EndDepthNormalsGpuQuery()
 {
     GfxDeviceGlobal::timerQuery.End( GfxDeviceGlobal::timerQuery.depthNormalsProfilerIndex );
-    const float timeMS = (float)GfxDeviceGlobal::timerQuery.profiles[ GfxDeviceGlobal::timerQuery.depthNormalsProfilerIndex ].timeSamples[ GfxDeviceGlobal::timerQuery.profiles[ GfxDeviceGlobal::timerQuery.depthNormalsProfilerIndex ].currSample ];
+    const float timeMS = GfxDeviceGlobal::timerQuery.GetLatestTimeMS( GfxDeviceGlobal::timerQuery.depthNormalsProfilerIndex );
 
     Statistics::SetDepthNormalsGpuTime( timeMS );
 }
@@ -1332,7 +1350,7 @@ void ae3d::GfxDevice::BeginLightCullerGpuQuery()
 void ae3d::GfxDevice::EndLightCullerGpuQuery()
 {
     GfxDeviceGlobal::timerQuery.End( GfxDeviceGlobal::timerQuery.lightCullerProfilerIndex );
-    const float timeMS = (float)GfxDeviceGlobal::timerQuery.profiles[ GfxDeviceGlobal::timerQuery.lightCullerProfilerIndex ].timeSamples[ GfxDeviceGlobal::timerQuery.profiles[ GfxDeviceGlobal::timerQuery.lightCullerProfilerIndex ].currSample ];
+    const float timeMS = GfxDeviceGlobal::timerQuery.GetLatestTimeMS( GfxDeviceGlobal::timerQuery.lightCullerProfilerIndex );
 
     Statistics::SetLightCullerGpuTime( timeMS );
 }
@@ -1345,7 +1363,7 @@ void ae3d::GfxDevice::BeginShadowMapGpuQuery()
 void ae3d::GfxDevice::EndShadowMapGpuQuery()
 {
     GfxDeviceGlobal::timerQuery.End( GfxDeviceGlobal::timerQuery.shadowMapProfilerIndex );
-    const float timeMS = (float)GfxDeviceGlobal::timerQuery.profiles[ GfxDeviceGlobal::timerQuery.shadowMapProfilerIndex ].timeSamples[ GfxDeviceGlobal::timerQuery.profiles[ GfxDeviceGlobal::timerQuery.shadowMapProfilerIndex ].currSample ];
+    const float timeMS = GfxDeviceGlobal::timerQuery.GetLatestTimeMS( GfxDeviceGlobal::timerQuery.shadowMapProfilerIndex );
 
     Statistics::SetShadowMapGpuTime( timeMS );
 }
@@ -1493,19 +1511,7 @@ void ae3d::GfxDevice::Draw( VertexBuffer& vertexBuffer, int startFace, int endFa
     GfxDeviceGlobal::perObjectUboStruct.numLights = numLights;
     GfxDeviceGlobal::perObjectUboStruct.maxNumLightsPerTile = GfxDeviceGlobal::lightTiler.GetMaxNumLightsPerTile();
  
-    D3D12_GPU_DESCRIPTOR_HANDLE samplerHandle;
-
-    if (GfxDeviceGlobal::textureCube != TextureCube::GetDefaultTexture())
-    {
-        samplerHandle = GetSampler( GfxDeviceGlobal::textureCube->GetMipmaps(), GfxDeviceGlobal::textureCube->GetWrap(), GfxDeviceGlobal::textureCube->GetFilter(), GfxDeviceGlobal::textureCube->GetAnisotropy() );
-    }
-    else
-    {
-        samplerHandle = GetSampler( GfxDeviceGlobal::texture0->GetMipmaps(), GfxDeviceGlobal::texture0->GetWrap(), GfxDeviceGlobal::texture0->GetFilter(), GfxDeviceGlobal::texture0->GetAnisotropy() );
-    }
-
-    samplerHandle.ptr += GfxDeviceGlobal::device->GetDescriptorHandleIncrementSize( D3D12_DESCRIPTOR_HEAP_TYPE_SAMPLER );
-    samplerHandle = GetSampler( GfxDeviceGlobal::texture0->GetMipmaps(), GfxDeviceGlobal::texture0->GetWrap(), GfxDeviceGlobal::texture0->GetFilter(), GfxDeviceGlobal::texture0->GetAnisotropy() );
+    D3D12_GPU_DESCRIPTOR_HANDLE samplerHandle = GetSampler( GfxDeviceGlobal::texture0->GetMipmaps(), GfxDeviceGlobal::texture0->GetWrap(), GfxDeviceGlobal::texture0->GetFilter(), GfxDeviceGlobal::texture0->GetAnisotropy() );
 
     ID3D12DescriptorHeap* descHeaps[] = { DescriptorHeapManager::GetCbvSrvUavHeap(), DescriptorHeapManager::GetSamplerHeap() };
     GfxDeviceGlobal::graphicsCommandList->SetDescriptorHeaps( 2, &descHeaps[ 0 ] );
@@ -1793,23 +1799,35 @@ void ae3d::GfxDevice::Present()
     hr = GfxDeviceGlobal::commandQueue->GetTimestampFrequency( &GfxDeviceGlobal::timerQuery.frequency );
     AE3D_CHECK_D3D( hr, "Failed to get timer query frequency" );
 
+    // Read back the slot that End() resolved into this frame. WaitForPreviousFrame() above
+    // has already waited for the GPU, so the data is complete.
+    const SIZE_T slotSize = GfxDeviceGlobal::timerQuery.MaxNumTimers * 2 * sizeof( std::uint64_t );
+    const SIZE_T slotOffset = (GfxDeviceGlobal::frameIndex % GfxDeviceGlobal::timerQuery.RenderLatency) * slotSize;
+    const D3D12_RANGE readRange = { slotOffset, slotOffset + slotSize };
+
     std::uint64_t* queryData = nullptr;
-    D3D12_RANGE range = { 0, GfxDeviceGlobal::timerQuery.MaxNumTimers * sizeof( std::uint64_t ) };
-    hr = GfxDeviceGlobal::timerQuery.queryBuffer->Map( 0, &range, (void**)&queryData );
-    
-    if (FAILED( hr ))
+    hr = GfxDeviceGlobal::timerQuery.queryBuffer->Map( 0, &readRange, (void**)&queryData );
+
+    if (SUCCEEDED( hr ))
     {
-        return;
+        std::uint64_t* frameQueryData = queryData + slotOffset / sizeof( std::uint64_t );
+
+        for (std::uint64_t profileIdx = 0; profileIdx < GfxDeviceGlobal::timerQuery.profileCount; ++profileIdx)
+        {
+            GfxDeviceGlobal::timerQuery.UpdateProfile( profileIdx, frameQueryData );
+        }
+
+        const D3D12_RANGE writtenRange = { 0, 0 };
+        GfxDeviceGlobal::timerQuery.queryBuffer->Unmap( 0, &writtenRange );
     }
-
-    std::uint64_t* frameQueryData = queryData + ((GfxDeviceGlobal::frameIndex % 2) * GfxDeviceGlobal::timerQuery.MaxNumTimers * 2);
-
-    for (std::uint64_t profileIdx = 0; profileIdx < GfxDeviceGlobal::timerQuery.profileCount; ++profileIdx)
+    else
     {
-        GfxDeviceGlobal::timerQuery.UpdateProfile( profileIdx, frameQueryData );
+        // Drop this frame's results but keep the profiles usable next frame.
+        for (int profileIdx = 0; profileIdx < GfxDeviceGlobal::timerQuery.profileCount; ++profileIdx)
+        {
+            GfxDeviceGlobal::timerQuery.profiles[ profileIdx ].queryEnded = false;
+        }
     }
-
-    GfxDeviceGlobal::timerQuery.queryBuffer->Unmap( 0, nullptr );
 
     ++GfxDeviceGlobal::frameIndex;
 }

@@ -206,6 +206,7 @@ bool Inspector::IsTextEditActive()
 void Inspector::SetTextEditText( const char* str )
 {
     strncpy( gameObjectNameField, str, 64 );
+    gameObjectNameFieldLength = strlen( gameObjectNameField );
 }
 
 void Inspector::Render( unsigned width, unsigned height, GameObject* gameObject, Command& outCommand, GameObject** gameObjects, unsigned goCount, ae3d::Material* material, int& outSelectedGameObject )
@@ -285,12 +286,12 @@ void Inspector::Render( unsigned width, unsigned height, GameObject* gameObject,
 
                 if (nk_button_label( &ctx, "Set mesh" ))
                 {
-                    Mesh* mesh = new Mesh;
                     char path[ 1024 ] = {};
                     GetOpenPath( path, "ae3d" );
 
                     if (strlen( path ) > 0)
                     {
+                        Mesh* mesh = new Mesh;
                         mesh->Load( FileSystem::FileContents( path ) );
                         gameObject->GetComponent< MeshRendererComponent >()->SetMesh( mesh );
 

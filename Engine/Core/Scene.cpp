@@ -98,7 +98,7 @@ void SetupCameraForSpotShadowCasting( const Vec3& lightPosition, const Vec3& lig
 {
     outCameraTransform.LookAt( lightPosition, lightPosition - lightDirection * 200, Vec3( 0, 1, 0 ) );
     outCamera.SetProjectionType( ae3d::CameraComponent::ProjectionType::Perspective );
-    outCamera.SetProjection2( coneAngleDegrees, 1, 0.1f, 200 );
+    outCamera.SetProjection( coneAngleDegrees, 1, 0.1f, 200 );
 }
 
 void SetupCameraForDirectionalShadowCasting( const Vec3& lightDirection, const Frustum& eyeFrustum, const Vec3& sceneAABBmin, const Vec3& sceneAABBmax,
@@ -259,7 +259,7 @@ void ae3d::Scene::RenderDepthAndNormalsForAllCameras( std::vector< GameObject* >
             Matrix44 view;
             // TODO: Maybe add a VR flag into camera to select between HMD and normal pose.
 #if defined( AE3D_OPENVR )
-            view = cameraGo->GetComponent< TransformComponent >()->GetVrView();
+            view = camera->GetComponent< TransformComponent >()->GetVrView();
             position = Global::vrEyePosition;
             fovDegrees = GetVRFov();
 #else
@@ -1386,6 +1386,16 @@ ae3d::Scene::DeserializeResult ae3d::Scene::Deserialize( const FileSystem::FileC
             
             outGameObjects.back().AddComponent< DecalRendererComponent >();
         }
+        else if (token == "textrenderer")
+        {
+            if (outGameObjects.empty())
+            {
+                System::Print( "Failed to parse %s at line %d: found textrenderer but there are no game objects defined before this line.\n", serialized.path.c_str(), lineNo );
+                return DeserializeResult::ParseError;
+            }
+            
+            outGameObjects.back().AddComponent< TextRendererComponent >();
+        }
         else if (token == "spotlight")
         {
             if (outGameObjects.empty())
@@ -1944,6 +1954,36 @@ ae3d::Scene::DeserializeResult ae3d::Scene::Deserialize( const FileSystem::FileC
             else
             {
                 System::Print( "Found \"color\" at line %d but there is no light before this line!\n", lineNo );
+            }
+        }
+        else if (token == "textcolor")
+        {
+            Vec4 color;
+
+            lineStream >> color.x >> color.y >> color.z >> color.w;
+
+            if (outGameObjects.back().GetComponent< TextRendererComponent >())
+            {
+                outGameObjects.back().GetComponent< TextRendererComponent >()->SetColor( color );
+            }
+            else
+            {
+                System::Print( "Found \"textcolor\" at line %d but there is no text renderer before this line!\n", lineNo );
+            }
+        }
+        else if (token == "particlecolor")
+        {
+            Vec3 color;
+
+            lineStream >> color.x >> color.y >> color.z;
+
+            if (outGameObjects.back().GetComponent< ParticleSystemComponent >())
+            {
+                outGameObjects.back().GetComponent< ParticleSystemComponent >()->SetColor( color.x, color.y, color.z );
+            }
+            else
+            {
+                System::Print( "Found \"particlecolor\" at line %d but there is no particle system before this line!\n", lineNo );
             }
         }
         else if (token == "shaders")

@@ -198,8 +198,11 @@ ae3d::Texture2D* ae3d::Texture2D::GetDefaultTexture()
 {
     if (Texture2DGlobal::defaultTexture.GetWidth() == 0)
     {
-        Texture2DGlobal::defaultTexture.width = 128;
-        Texture2DGlobal::defaultTexture.height = 128;
+        const int width = 32;
+        const int height = 32;
+
+        Texture2DGlobal::defaultTexture.width = width;
+        Texture2DGlobal::defaultTexture.height = height;
 
         D3D12_RESOURCE_DESC descTex = {};
         descTex.Dimension = D3D12_RESOURCE_DIMENSION_TEXTURE2D;
@@ -229,9 +232,9 @@ ae3d::Texture2D* ae3d::Texture2D::GetDefaultTexture()
         Texture2DGlobal::textures.push_back( Texture2DGlobal::defaultTexture.gpuResource.resource );
 
         const int bytesPerPixel = 4;
-        std::uint8_t data[ 32 * 32 * bytesPerPixel ];
+        std::uint8_t data[ width * height * bytesPerPixel ];
 
-        for (int i = 0; i < 32 * 32 * bytesPerPixel; ++i)
+        for (int i = 0; i < width * height * bytesPerPixel; ++i)
         {
             data[ i ] = 0xFF;
         }
