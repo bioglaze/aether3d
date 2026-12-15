@@ -291,10 +291,10 @@ void Matrix44::MakeLookAt( const Vec3& eye, const Vec3& center, const Vec3& up )
     const Vec3 xAxis = Vec3::Cross( up, zAxis ).Normalized();
     const Vec3 yAxis = Vec3::Cross( zAxis, xAxis ).Normalized();
     
-    m[  0 ] = xAxis.x; m[  1 ] = xAxis.y; m[  2 ] = xAxis.z; m[  3 ] = -Vec3::Dot( xAxis, eye );
-    m[  4 ] = yAxis.x; m[  5 ] = yAxis.y; m[  6 ] = yAxis.z; m[  7 ] = -Vec3::Dot( yAxis, eye );
-    m[  8 ] = zAxis.x; m[  9 ] = zAxis.y; m[ 10 ] = zAxis.z; m[ 11 ] = -Vec3::Dot( zAxis, eye );
-    m[ 12 ] =       0; m[ 13 ] =       0; m[ 14 ] =       0; m[ 15 ] = 1;
+    m[  0 ] = xAxis.x; m[  1 ] = xAxis.y; m[  2 ] = xAxis.z; m[  3 ] = 0;
+    m[  4 ] = yAxis.x; m[  5 ] = yAxis.y; m[  6 ] = yAxis.z; m[  7 ] = 0;
+    m[  8 ] = zAxis.x; m[  9 ] = zAxis.y; m[ 10 ] = zAxis.z; m[ 11 ] = 0;
+    m[ 12 ] = -Vec3::Dot( xAxis, eye ); m[ 13 ] = -Vec3::Dot( yAxis, eye ); m[ 14 ] = -Vec3::Dot( zAxis, eye ); m[ 15 ] = 1;
 }
 
 void Matrix44::MakeRotationXYZ( float xDeg, float yDeg, float zDeg )
