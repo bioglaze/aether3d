@@ -1191,7 +1191,7 @@ void ae3d::CreateRenderer( int samples, bool apiValidation )
 
     IDXGIFactory2* factory = nullptr;
 
-    const UINT factoryFlags = apiValidation ? DXGI_CREATE_FACTORY_DEBUG : 0;
+    const UINT factoryFlags = hasDebugLayer ? DXGI_CREATE_FACTORY_DEBUG : 0;
     
     HRESULT hr = CreateDXGIFactory2( factoryFlags, IID_PPV_ARGS( &factory ) );
     AE3D_CHECK_D3D( hr, "Failed to create D3D12 factory" );
@@ -1596,6 +1596,7 @@ void ae3d::GfxDevice::ResetCommandList()
     GfxDeviceGlobal::cachedPSO = nullptr;
     GfxDeviceGlobal::texture0 = Texture2D::GetDefaultTexture();
     GfxDeviceGlobal::texture1 = Texture2D::GetDefaultTexture();
+    GfxDeviceGlobal::texture3 = Texture2D::GetDefaultTexture();
     GfxDeviceGlobal::textureCube = TextureCube::GetDefaultTexture();
 }
 

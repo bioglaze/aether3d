@@ -62,11 +62,6 @@ namespace WindowGlobal
     ae3d::KeyCode keyMap[ 256 ];
 }
 
-namespace GfxDeviceGlobal
-{
-    extern unsigned frameIndex;
-}
-
 static void InitKeyMap()
 {
     for (int keyIndex = 0; keyIndex < 256; ++keyIndex)
@@ -533,8 +528,5 @@ namespace ae3d
     void Window::SwapBuffers()
     {
         GfxDevice::Present();
-#if RENDERER_D3D12
-        ++GfxDeviceGlobal::frameIndex;
-#endif
     }
 }
