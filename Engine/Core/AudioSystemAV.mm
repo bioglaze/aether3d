@@ -89,7 +89,7 @@ unsigned ae3d::AudioSystem::GetClipIdForData( const FileSystem::FileContentsData
         int samplerate = 0;
         const int len = stb_vorbis_decode_memory( clipData.data.data(), static_cast< int >( clipData.data.size() ), &channels, &samplerate, &decoded );
         
-        if (len == 0)
+        if (len < 0)
         {
             ae3d::System::Print( "AudioSystem: Could not open %s\n", clipData.path.c_str() );
             return clipId;
@@ -102,30 +102,26 @@ unsigned ae3d::AudioSystem::GetClipIdForData( const FileSystem::FileContentsData
 
         AudioGlobal::clips[ clipId - 1 ].buffer = [ [AVAudioPCMBuffer alloc] initWithPCMFormat:format frameCapacity:len];
         
-        int16_t** bufferPointer16 = (int16_t **)[AudioGlobal::clips[ clipId - 1 ].buffer int16ChannelData];
-        int32_t** bufferPointer32 = (int32_t **)[AudioGlobal::clips[ clipId - 1 ].buffer int32ChannelData];
-        float** bufferPointerFloat = (float **)[AudioGlobal::clips[ clipId - 1 ].buffer floatChannelData];
-        int frameLength = [AudioGlobal::clips[ clipId - 1 ].buffer frameLength];
-        ae3d::System::Print("max_frame_size: %d, frameLength: %d\n", vinfo.max_frame_size, frameLength);
+        // The standard format is always deinterleaved float, but stb_vorbis outputs interleaved 16-bit samples.
+        float* const* channelData = [AudioGlobal::clips[ clipId - 1 ].buffer floatChannelData];
 
-        if (bufferPointer16)
+        if (channelData)
         {
-            memcpy( *bufferPointer16, decoded, len / 2 );
-        }
-        else if (bufferPointer32)
-        {
-            memcpy( *bufferPointer32, decoded, len );
-        }
-        else if (bufferPointerFloat)
-        {
-            int channel = 0;
-            memcpy( &bufferPointerFloat[ channel ], decoded, vinfo.max_frame_size );
+            for (int channel = 0; channel < vinfo.channels; ++channel)
+            {
+                for (int frame = 0; frame < len; ++frame)
+                {
+                    channelData[ channel ][ frame ] = decoded[ frame * vinfo.channels + channel ] / 32768.0f;
+                }
+            }
+
+            AudioGlobal::clips[ clipId - 1 ].buffer.frameLength = len;
         }
         else
         {
-            ae3d::System::Print( "Audio data in %s is neither float, int16 nor int32\n", clipData.pathWithoutBundle.c_str() );
+            ae3d::System::Print( "AudioSystem: Could not create a float buffer for %s\n", clipData.pathWithoutBundle.c_str() );
         }
-        
+                
         return clipId;
     }
     
