@@ -343,7 +343,6 @@ using namespace ae3d;
     ae3d::System::InitAudio();
 
     audioClip.Load( FileSystem::FileContents( "sine340.wav" ) );
-    //audioClip.Load( FileSystem::FileContents( "example.ogg" ) );
 
     audioContainer.AddComponent<AudioSourceComponent>();
     audioContainer.GetComponent<AudioSourceComponent>()->SetClipId( audioClip.GetId() );
@@ -982,7 +981,7 @@ using namespace ae3d;
 
             if (TestSSAO)
             {
-                System::Draw( &ssaoTex, 0, 0, width, height, width, height, Vec4( 1, 1, 1, 1 ), System::BlendMode::Off );
+                System::Draw( &ssaoBlurTex, 0, 0, width, height, width, height, Vec4( 1, 1, 1, 1 ), System::BlendMode::Off );
             }
             else
             {
