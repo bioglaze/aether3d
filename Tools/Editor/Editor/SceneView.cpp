@@ -876,7 +876,7 @@ static void RenderBloom( SceneView* sv, SSAO ssao, float bloomThreshold, float b
     int postHeight = height;
     if (ssao == SSAO::Enabled)
     {
-        System::Draw( &sv->ssaoTex, 0, 0, width, postHeight, width, postHeight, Vec4( 1, 1, 1, 1 ), System::BlendMode::Off );
+        System::Draw( &sv->composeTex, 0, 0, width, postHeight, width, postHeight, Vec4( 1, 1, 1, 1 ), System::BlendMode::Off );
     }
     else
     {
