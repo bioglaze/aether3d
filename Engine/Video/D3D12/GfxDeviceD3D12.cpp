@@ -254,6 +254,8 @@ const char* GpuAllocationType( D3D12_DRED_ALLOCATION_TYPE type )
     if (type == D3D12_DRED_ALLOCATION_TYPE_COMMAND_LIST) return "COMMAND LIST";
     if (type == D3D12_DRED_ALLOCATION_TYPE_COMMAND_ALLOCATOR) return "COMMAND ALLOCATOR";
     if (type == D3D12_DRED_ALLOCATION_TYPE_HEAP) return "HEAP";
+    if (type == D3D12_DRED_ALLOCATION_TYPE_QUERY_HEAP) return "QUERY_HEAP";
+    if (type == D3D12_DRED_ALLOCATION_TYPE_PIPELINE_STATE) return "PIPELINE_STATE";
     return "UNKNOWN";
 }
 
@@ -294,8 +296,10 @@ void GpuCrashHandler()
         {
             ae3d::System::Print( "BreadcrumbContextsCount: %u\n", output.pHeadAutoBreadcrumbNode->BreadcrumbContextsCount );
             ae3d::System::Print( "BreadcrumbCount: %u\n", output.pHeadAutoBreadcrumbNode->BreadcrumbCount );
-            ae3d::System::Print( "Command Queue: %s\n", output.pHeadAutoBreadcrumbNode->pCommandQueueDebugNameA );
-            ae3d::System::Print( "Command List: %s\n", output.pHeadAutoBreadcrumbNode->pCommandListDebugNameA );
+            ae3d::System::Print( "Command Queue:\n" );
+            OutputDebugStringW( output.pHeadAutoBreadcrumbNode->pCommandQueueDebugNameW );
+            ae3d::System::Print( "Command List:\n" );
+            OutputDebugStringW( output.pHeadAutoBreadcrumbNode->pCommandListDebugNameW );
 
             const D3D12_AUTO_BREADCRUMB_NODE1* node = output.pHeadAutoBreadcrumbNode;
             
@@ -305,7 +309,7 @@ void GpuCrashHandler()
 
                 for (unsigned i = 0; i < node->BreadcrumbCount; ++i)
                 {
-                    ae3d::System::Print( "Command: %s\n", node->pCommandHistory[ i ] );
+                    ae3d::System::Print( "Command: %s\n", BreadcrumbOpToString( node->pCommandHistory[ i ] ) );
                 }
 
                 node = node->pNext;
@@ -462,7 +466,7 @@ void WaitForPreviousFrame()
 {
     const UINT64 fenceValue = GfxDeviceGlobal::fenceValue;
     HRESULT hr = GfxDeviceGlobal::commandQueue->Signal( GfxDeviceGlobal::fence, fenceValue );
-    AE3D_CHECK_D3D( hr, "command queue signal" );
+    //AE3D_CHECK_D3D( hr, "command queue signal" );
     ++GfxDeviceGlobal::fenceValue;
     Statistics::IncFenceCalls();
 
@@ -1771,10 +1775,14 @@ void ae3d::GfxDevice::Present()
         }
         else if (hr == DXGI_ERROR_DEVICE_RESET)
         {
+            GpuCrashHandler();
+
             ae3d::System::Assert( false, "Present failed. Reason: device reset." );
         }
         else if (hr == DXGI_ERROR_DEVICE_HUNG)
         {
+            GpuCrashHandler();
+
             ae3d::System::Assert( false, "Present failed. Reason: device hung." );
         }
         else
