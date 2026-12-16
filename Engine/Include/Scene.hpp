@@ -59,7 +59,7 @@ namespace ae3d
         void RenderShadowMaps( std::vector< GameObject* >& cameras );
         void RenderRTCameras( std::vector< GameObject* >& rtCameras );
         void RenderDepthAndNormalsForAllCameras( std::vector< GameObject* >& cameras );
-        void RenderDepthAndNormals( class CameraComponent* camera, const struct Matrix44& view, std::vector< unsigned > gameObjectsWithMeshRenderer,
+        void RenderDepthAndNormals( class CameraComponent* camera, const struct Matrix44& view, std::vector< unsigned >& gameObjectsWithMeshRenderer,
                                     int cubeMapFace, const class Frustum& frustum );
         void GenerateAABB();
 
