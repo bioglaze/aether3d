@@ -87,7 +87,7 @@ kernel void particle_cull(
     for (uint i = 0; i < (uint)uniforms.particleCount; i += NUM_THREADS_PER_TILE)
     {
         uint il = localIdxFlattened + i;
-        const float sizePad = particles[ il ].positionAndSize.w * 2;
+        const float sizePad = il < (uint)uniforms.particleCount ? particles[ il ].positionAndSize.w * 2 : 0;
         
         if (il < (uint)uniforms.particleCount &&
             particles[ il ].clipPosition.x > globalIdx.x - sizePad - TILE_RES && particles[ il ].clipPosition.x < globalIdx.x + TILE_RES + sizePad &&

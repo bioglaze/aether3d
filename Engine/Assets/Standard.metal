@@ -316,7 +316,7 @@ fragment half4 standard_fragment( StandardColorInOut in [[stage_in]],
             const float3 L = normalize( vecToLightVS );
             const float3 H = normalize( L + V );
             
-            const float dotNL = saturate( dot( N, -L ) );
+            const float dotNL = saturate( dot( N, L ) );
             const float dotLH = saturate( dot( L, H ) );
             const float dotNH = saturate( dot( N, H ) );
             
@@ -354,9 +354,9 @@ fragment half4 standard_fragment( StandardColorInOut in [[stage_in]],
         
         const float3 vecToLightVS = (uniforms.localToView * float4( vecToLight, 0 )).xyz;
         const float3 L = normalize( -vecToLightVS );
-        const float3 H = normalize( L + V );
+        const float3 H = normalize( vecToLightVS );
         
-        const float dotNL = saturate( dot( N, -L ) );
+        const float dotNL = saturate( dot( N, L ) );
         const float dotLH = saturate( dot( L, H ) );
         const float dotNH = saturate( dot( N, H ) );
 
