@@ -208,8 +208,8 @@ float4 main( PS_INPUT input ) : SV_Target
         if (lightDistance < radius)
         {
             const float attenuation = getSquareFalloffAttenuation(vecToLightWS, 1.0f / radius);
-            //const float3 color = Fd + Fr;
-            accumDiffuseAndSpecular.rgb += attenuation * pointLightColors[lightIndex].rgb * Fd * (1.0f - F) * dotNL + Fr * attenuation * dotNL;
+            const float3 pointLightColor = pointLightColors[ lightIndex ].rgb;
+            accumDiffuseAndSpecular.rgb += attenuation * pointLightColor * Fd * (1.0f - F) * dotNL + pointLightColor * Fr * attenuation * dotNL;
         }
     }
 
