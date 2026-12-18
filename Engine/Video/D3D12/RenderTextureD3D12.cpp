@@ -84,7 +84,7 @@ void ae3d::RenderTexture::Create2D( int aWidth, int aHeight, DataType aDataType,
     descTex.Layout = D3D12_TEXTURE_LAYOUT_UNKNOWN;
     descTex.Flags = D3D12_RESOURCE_FLAG_ALLOW_RENDER_TARGET;
 
-    if (uavFlag == UavFlag::Enabled)
+    if (uavFlag == UavFlag::Enabled || uavFlag == UavFlag::EnabledAlsoDepth)
     {
         descTex.Flags |= D3D12_RESOURCE_FLAG_ALLOW_UNORDERED_ACCESS;
     }
@@ -141,7 +141,8 @@ void ae3d::RenderTexture::Create2D( int aWidth, int aHeight, DataType aDataType,
         AE3D_CHECK_D3D( hr, "Unable to create texture resource" );
 
         gpuResourceDepth.resource->SetName( L"Render Texture Depth 2D" );
-        
+        gpuResourceDepth.usageState = D3D12_RESOURCE_STATE_DEPTH_WRITE;
+
         dsv = DescriptorHeapManager::AllocateDescriptor( D3D12_DESCRIPTOR_HEAP_TYPE_DSV );
 
         dsvDesc.Format = depthFormat;
