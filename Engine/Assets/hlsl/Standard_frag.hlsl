@@ -188,25 +188,26 @@ float4 main( PS_INPUT input ) : SV_Target
 
         const float3 L = normalize( vecToLightVS );
         const float3 H = normalize( L + V );
-
-        const float dotNV = abs( dot( N, V ) ) + 1e-5f; 
-        const float dotNL = saturate( dot( N, lightDirVS ) );
-        const float dotVH = saturate( dot( V, H ) );
-        const float dotLH = saturate( dot( L, H ) );
-        const float dotNH = saturate( dot( N, H ) );
         
         const float lightDistance = length( vecToLightWS );
-
-        float3 f0v = float3( f0, f0, f0 );
-        float a = roughness * roughness;
-        float D = D_GGX( dotNH, a );
-        float3 F = F_Schlick( dotLH, f0v );
-        float v = V_SmithGGXCorrelated( dotNV, dotNL, a );
-        float3 Fr = (D * v) * F;
-        float3 Fd = Fd_Lambert();
         
         if (lightDistance < radius)
         {
+            const float dotNV = abs( dot( N, V ) ) + 1e-5f; 
+            const float dotNL = saturate( dot( N, lightDirVS ) );
+            const float dotVH = saturate( dot( V, H ) );
+            const float dotLH = saturate( dot( L, H ) );
+            const float dotNH = saturate( dot( N, H ) );
+
+            float3 f0v = float3( f0, f0, f0 );
+            float clampedRoughness = max( roughness, 0.045f );
+            float a = clampedRoughness * clampedRoughness;
+            float D = D_GGX( dotNH, a );
+            float3 F = F_Schlick( dotLH, f0v );
+            float v = V_SmithGGXCorrelated( dotNV, dotNL, a );
+            float3 Fr = (D * v) * F;
+            float3 Fd = Fd_Lambert();
+
             const float attenuation = getSquareFalloffAttenuation(vecToLightWS, 1.0f / radius);
             const float3 pointLightColor = pointLightColors[ lightIndex ].rgb;
             accumDiffuseAndSpecular.rgb += attenuation * pointLightColor * Fd * (1.0f - F) * dotNL + pointLightColor * Fr * attenuation * dotNL;
@@ -245,7 +246,8 @@ float4 main( PS_INPUT input ) : SV_Target
         const float dotNH = saturate( dot( N, H ) );
 
         float3 f0v = float3( f0, f0, f0 );
-        float a = roughness * roughness;
+        float clampedRoughness = max( roughness, 0.045f );
+        float a = clampedRoughness * clampedRoughness;
         float D = D_GGX( dotNH, a );
         float3 F = F_Schlick( dotLH, f0v );
         float v = V_SmithGGXCorrelated( dotNV, dotNL, a );
@@ -272,6 +274,7 @@ float4 main( PS_INPUT input ) : SV_Target
 #endif
 
     accumDiffuseAndSpecular.rgb = max(float3(minAmbient, minAmbient, minAmbient), accumDiffuseAndSpecular.rgb);
+    //accumDiffuseAndSpecular.rgb = float3( minAmbient, minAmbient, minAmbient) + accumDiffuseAndSpecular.rgb;
     //accumDiffuseAndSpecular.rgb += texCube.Sample( sLinear, N ).rgb;
 
     //return float4(accumDiffuseAndSpecular, 1 );
