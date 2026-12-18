@@ -924,6 +924,8 @@ namespace ae3d
         GfxDeviceGlobal::physicalDevice = gpus[ 0 ];
         
         vkGetPhysicalDeviceProperties( GfxDeviceGlobal::physicalDevice, &GfxDeviceGlobal::properties );
+
+        System::Print( "GPU: %s\n", GfxDeviceGlobal::properties.deviceName );
         
         // Finds graphics queue.
         std::uint32_t queueCount;
