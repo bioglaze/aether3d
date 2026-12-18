@@ -279,6 +279,8 @@ const char* BreadcrumbOpToString( D3D12_AUTO_BREADCRUMB_OP op )
     if (op == D3D12_AUTO_BREADCRUMB_OP_PRESENT) return "PRESENT";
     if (op == D3D12_AUTO_BREADCRUMB_OP_RESOLVEQUERYDATA) return "RESOLVEQUERYDATA";
     if (op == D3D12_AUTO_BREADCRUMB_OP_DISPATCHMESH) return "DISPATCHMESH";
+    if (op == D3D12_AUTO_BREADCRUMB_OP_BEGIN_COMMAND_LIST) return "BEGIN_COMMAND_LIST";
+    if (op == D3D12_AUTO_BREADCRUMB_OP_BARRIER) return "BARRIER";
     return "UNKNOWN";
 }
 
@@ -334,7 +336,8 @@ void GpuCrashHandler()
 
             while (freedNode != nullptr)
             {
-                ae3d::System::Print( "%s: %s\n", GpuAllocationType( freedNode->AllocationType ), freedNode->ObjectNameA );
+                ae3d::System::Print( "%s\n", GpuAllocationType( freedNode->AllocationType ) );
+                OutputDebugStringW( freedNode->ObjectNameW );
                 freedNode = freedNode->pNext;
             }
         }
@@ -1178,15 +1181,15 @@ void ae3d::CreateRenderer( int samples, bool apiValidation )
         }
 #endif
         debugController->Release();
+    }
 
-        ID3D12DeviceRemovedExtendedDataSettings1* dredSettings;
-        dhr = D3D12GetDebugInterface( IID_PPV_ARGS( &dredSettings ) );
-        if (dhr == S_OK)
-        {
-            dredSettings->SetAutoBreadcrumbsEnablement( D3D12_DRED_ENABLEMENT_FORCED_ON );
-            dredSettings->SetBreadcrumbContextEnablement( D3D12_DRED_ENABLEMENT_FORCED_ON );
-            dredSettings->SetPageFaultEnablement( D3D12_DRED_ENABLEMENT_FORCED_ON );
-        }
+    ID3D12DeviceRemovedExtendedDataSettings1* dredSettings;
+    dhr = D3D12GetDebugInterface( IID_PPV_ARGS( &dredSettings ) );
+    if (dhr == S_OK)
+    {
+        dredSettings->SetAutoBreadcrumbsEnablement( D3D12_DRED_ENABLEMENT_FORCED_ON );
+        dredSettings->SetBreadcrumbContextEnablement( D3D12_DRED_ENABLEMENT_FORCED_ON );
+        dredSettings->SetPageFaultEnablement( D3D12_DRED_ENABLEMENT_FORCED_ON );
     }
 
     IDXGIFactory2* factory = nullptr;
