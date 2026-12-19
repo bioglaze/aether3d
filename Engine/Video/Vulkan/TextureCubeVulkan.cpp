@@ -377,7 +377,7 @@ void ae3d::TextureCube::Load( const FileSystem::FileContentsData& negX, const Fi
         }
         else
         {
-            System::Print( "Unknown/unsupported texture file extension: %s\n", paths[ face ].c_str() );
+            ae3d::System::Assert( false, "Unknown/unsupported texture file extension!" );
         }
     }
 
