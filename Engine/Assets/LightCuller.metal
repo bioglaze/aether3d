@@ -150,7 +150,10 @@ kernel void light_culler(texture2d<float, access::read> depthNormalsTexture [[te
                     // do a thread-safe increment of the list counter
                     // and put the index of this light into the list
                     int dstIdx = atomic_fetch_add_explicit( &ldsLightIdxCounter, 1, memory_order::memory_order_relaxed );
-                    ldsLightIdx[ dstIdx ] = il;
+                    if (dstIdx < (int)uniforms.maxNumLightsPerTile - 2)
+                    {
+                        ldsLightIdx[ dstIdx ] = il;
+                    }
                 }
             }
         }
@@ -182,7 +185,10 @@ kernel void light_culler(texture2d<float, access::read> depthNormalsTexture [[te
                     (GetSignedDistanceFromPlane( center.xyz, frustumEqn[ 3 ] ) < radius))
                 {
                     int dstIdx = atomic_fetch_add_explicit( &ldsLightIdxCounter, 1, memory_order::memory_order_relaxed );
-                    ldsLightIdx[ dstIdx ] = il;
+                    if (dstIdx < (int)uniforms.maxNumLightsPerTile - 2)
+                    {
+                        ldsLightIdx[ dstIdx ] = il;
+                    }
                 }
             }
         }
