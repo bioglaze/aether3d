@@ -211,7 +211,7 @@ void ae3d::RenderTexture::CreateCube( int aDimension, DataType aDataType, Textur
     depthDesc.textureType = MTLTextureTypeCube;
     depthDesc.sampleCount = 1;
     depthDesc.resourceOptions = MTLResourceStorageModePrivate;
-    depthDesc.usage = MTLTextureUsageUnknown;
+    depthDesc.usage = MTLTextureUsageRenderTarget;
 
     metalDepthTexture = [GfxDevice::GetMetalDevice() newTextureWithDescriptor:depthDesc];
     metalDepthTexture.label = @"Render Texture Cube depth";
