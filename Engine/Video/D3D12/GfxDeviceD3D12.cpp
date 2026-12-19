@@ -286,6 +286,25 @@ const char* BreadcrumbOpToString( D3D12_AUTO_BREADCRUMB_OP op )
 
 void GpuCrashHandler()
 {
+    HRESULT removeReason = GfxDeviceGlobal::device->GetDeviceRemovedReason();
+
+    if (removeReason == DXGI_ERROR_DEVICE_HUNG)
+    {
+        ae3d::System::Print( "DXGI_ERROR_DEVICE_HUNG\n" );
+    }
+    else if (removeReason == DXGI_ERROR_DEVICE_RESET)
+    {
+        ae3d::System::Print( "DXGI_ERROR_DEVICE_RESET\n" );
+    }
+    else if (removeReason == DXGI_ERROR_INVALID_CALL)
+    {
+        ae3d::System::Print( "DXGI_ERROR_INVALID_CALL\n" );
+    }
+    else
+    {
+        ae3d::System::Print( "Unhandled code %lu\n", removeReason );
+    }
+
     ID3D12DeviceRemovedExtendedData1* dred;
     HRESULT hr = GfxDeviceGlobal::device->QueryInterface( &dred );
     
@@ -325,7 +344,10 @@ void GpuCrashHandler()
 
         if (hr == S_OK)
         {
-            ae3d::System::Print( "Page Fault, VA: %llu\n", pageFaultOutput.PageFaultVA );
+            if (pageFaultOutput.PageFaultVA != 0)
+            {
+                ae3d::System::Print( "Page Fault, VA: %llu\n", pageFaultOutput.PageFaultVA );
+            }
 
             const D3D12_DRED_ALLOCATION_NODE1* freedNode = pageFaultOutput.pHeadRecentFreedAllocationNode;
             
@@ -339,6 +361,20 @@ void GpuCrashHandler()
                 ae3d::System::Print( "%s\n", GpuAllocationType( freedNode->AllocationType ) );
                 OutputDebugStringW( freedNode->ObjectNameW );
                 freedNode = freedNode->pNext;
+            }
+
+            const D3D12_DRED_ALLOCATION_NODE1* allocatedNode = pageFaultOutput.pHeadExistingAllocationNode;
+
+            if (allocatedNode != nullptr)
+            {
+                ae3d::System::Print( "Live resources:\n" );
+            }
+
+            while (allocatedNode != nullptr)
+            {
+                ae3d::System::Print( "%s\n", GpuAllocationType( allocatedNode->AllocationType ) );
+                OutputDebugStringW( allocatedNode->ObjectNameW );
+                allocatedNode = allocatedNode->pNext;
             }
         }
     }
