@@ -33,6 +33,11 @@ float ssaoInternal( float3x3 kernelBasis, float3 originPos, float radius, consta
         ++samplesTaken;
     }
 
+    if (samplesTaken == 0)
+    {
+        return 1.0f;
+    }
+    
     occlusion = 1.0f - occlusion / samplesTaken;
     float uPower = 1.8f;
     return pow( max( occlusion, 0.3f ), uPower );
@@ -126,11 +131,15 @@ kernel void ssao(
                   ushort2 dtid [[threadgroup_position_in_grid]]) // SV_GroupID
 {
     ushort2 gid = (ushort2)ThreadGroupTilingX( uint2( uniforms.windowWidth / 16, uniforms.windowHeight / 16 ), uint2( 16, 16 ), 8, (uint2)tid, (uint2)dtid );
-    //ushort2 gid = globalIdx.xy;
     
     float depthWidth = depthNormalsTexture.get_width();
     float depthHeight = depthNormalsTexture.get_height();
 
+    if (gid.x >= depthWidth || gid.y >= depthHeight)
+    {
+        return;
+    }
+    
     float2 uv = (float2( gid ) + 0.5) / float2( depthWidth, depthHeight );
     // get view space origin:
     float originDepth = -depthNormalsTexture.read( uint2( gid ), 0 ).r;
