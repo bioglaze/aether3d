@@ -105,9 +105,7 @@ void CSMain( uint3 globalIdx : SV_DispatchThreadID, uint3 localIdx : SV_GroupThr
         frustum[ 3 ] = ConvertProjToView( float4(pxm / (float)uWindowWidthEvenlyDivisibleByTileRes * 2.0f - 1.0f, (uWindowHeightEvenlyDivisibleByTileRes - pyp) / (float)uWindowHeightEvenlyDivisibleByTileRes * 2.0f - 1.0f, 1.0f, 1.0f) );
 
         // create plane equations for the four sides of the frustum, 
-        // with the positive half-space outside the frustum (and remember, 
-        // view space is left handed, so use the left-hand rule to determine 
-        // cross product direction)
+        // with the positive half-space outside the frustum
         for (uint i = 0; i < 4; ++i)
         {
             frustumEqn[ i ] = CreatePlaneEquation( frustum[ i ].xyz, frustum[ (i + 1) & 3 ].xyz ).xyz;
@@ -163,7 +161,10 @@ void CSMain( uint3 globalIdx : SV_DispatchThreadID, uint3 localIdx : SV_GroupThr
                     // and put the index of this light into the list
                     uint dstIdx = 0;
                     InterlockedAdd( ldsLightIdxCounter, 1, dstIdx );
-                    ldsLightIdx[ dstIdx ] = il;
+                    if (dstIdx < MAX_NUM_LIGHTS_PER_TILE )
+                    {
+                        ldsLightIdx[ dstIdx ] = il;
+                    }
                 }
             }
         }
@@ -202,7 +203,10 @@ void CSMain( uint3 globalIdx : SV_DispatchThreadID, uint3 localIdx : SV_GroupThr
                     // and put the index of this light into the list
                     uint dstIdx = 0;
                     InterlockedAdd( ldsLightIdxCounter, 1, dstIdx );
-                    ldsLightIdx[ dstIdx ] = jl;
+                    if (dstIdx < MAX_NUM_LIGHTS_PER_TILE )
+                    {
+                        ldsLightIdx[ dstIdx ] = jl;
+                    }
                 }
             }
         }
