@@ -256,7 +256,7 @@ namespace ae3d
             "VK_LAYER_LUNARG_core_validation",
             "VK_LAYER_GOOGLE_unique_objects"
         };
-        instanceCreateInfo.enabledLayerCount = 5;
+        instanceCreateInfo.enabledLayerCount = debug::enabled ? 5 : 0;
 #else
         const char* validationLayerNames[] =
         {
