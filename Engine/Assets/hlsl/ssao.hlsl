@@ -54,7 +54,10 @@ void CSMain( uint3 globalIdx : SV_DispatchThreadID, uint3 localIdx : SV_GroupThr
     int noiseWidth, noiseHeight;
     specularTex.GetDimensions( noiseWidth, noiseHeight );
 
-    //float2 noiseTexCoords = float2( float( depthWidth ) / float( noiseWidth ), float( depthHeight ) / float( noiseHeight ) );
+    if (any(globalIdx.xy >= float2( depthWidth, depthHeight )))
+    {
+        return;
+    }
 
     float2 uv = (float2( globalIdx.xy ) + 0.5f) / float2( depthWidth, depthHeight );
     // get view space origin:
@@ -62,7 +65,6 @@ void CSMain( uint3 globalIdx : SV_DispatchThreadID, uint3 localIdx : SV_GroupThr
     float uTanHalfFov = tan( cameraParams.x * 0.5f );
     float uAspectRatio = depthWidth / (float)depthHeight;
     float2 xy = uv * 2 - 1;
-    //noiseTexCoords *= uv;
 
     float3 viewDirection = float3( -xy.x * uTanHalfFov * uAspectRatio, -xy.y * uTanHalfFov, 1.0f );
     float3 originPosVS = viewDirection * originDepth;
