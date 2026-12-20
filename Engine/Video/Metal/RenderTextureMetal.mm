@@ -157,6 +157,12 @@ void ae3d::RenderTexture::Create2D( int aWidth, int aHeight, DataType aDataType,
 
 void ae3d::RenderTexture::CreateCube( int aDimension, DataType aDataType, TextureWrap aWrap, TextureFilter aFilter, const char* debugName )
 {
+    if (aDimension <= 0)
+    {
+        System::Print( "Render texture has invalid dimension!\n" );
+        return;
+    }
+
     isCube = true;
     width = aDimension;
     height = aDimension;
