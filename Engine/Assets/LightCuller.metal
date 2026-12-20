@@ -177,6 +177,8 @@ kernel void light_culler(texture2d<float, access::read> depthNormalsTexture [[te
             center.xyz = (uniforms.localToView * float4( center.xyz, 1.0f )).xyz;
 #if USE_MINMAX_Z
             if (-center.z + minZ < radius && center.z - maxZ < radius)
+#else
+            if (center.z < radius)
 #endif
             {
                 if ((GetSignedDistanceFromPlane( center.xyz, frustumEqn[ 0 ] ) < radius) &&
