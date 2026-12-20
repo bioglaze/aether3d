@@ -708,7 +708,7 @@ void ae3d::GfxDevice::DrawLines( int handle, Shader& shader )
         return;
     }
     
-    Draw( GfxDeviceGlobal::lineBuffers[ handle ], 0, GfxDeviceGlobal::lineBuffers[ handle ].GetFaceCount(), shader, BlendMode::Off, DepthFunc::LessOrEqualWriteOn, CullMode::Off, FillMode::Solid, GfxDevice::PrimitiveTopology::Lines );
+    Draw( GfxDeviceGlobal::lineBuffers[ handle ], 0, GfxDeviceGlobal::lineBuffers[ handle ].GetFaceCount() / 3, shader, BlendMode::Off, DepthFunc::LessOrEqualWriteOn, CullMode::Off, FillMode::Solid, GfxDevice::PrimitiveTopology::Lines );
 }
 
 void ae3d::GfxDevice::Draw( VertexBuffer& vertexBuffer, int startIndex, int endIndex, Shader& shader, BlendMode blendMode, DepthFunc depthFunc, CullMode cullMode, FillMode fillMode, PrimitiveTopology topology )
@@ -858,8 +858,6 @@ void ae3d::GfxDevice::EndLightCullerGpuQuery()
 void ae3d::GfxDevice::BeginFrame()
 {
     GfxDeviceGlobal::cachedPSO = nil;
-    commandBuffer = [commandQueue commandBuffer];
-    commandBuffer.label = @"MyCommand";
     
     for (int slot = 0; slot < 5; ++slot)
     {
