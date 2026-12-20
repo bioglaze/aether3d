@@ -289,8 +289,6 @@ static int CreateWindowAndContext( Display* display, xcb_connection_t* connectio
                       valuelist
                       );
 
-    xcb_map_window( connection, WindowGlobal::window );
-
     xcb_size_hints_t hints = {};
 
     xcb_icccm_size_hints_set_min_size( &hints, WindowGlobal::windowWidth, WindowGlobal::windowHeight );
@@ -304,6 +302,8 @@ static int CreateWindowAndContext( Display* display, xcb_connection_t* connectio
     };
     xcb_icccm_set_wm_protocols( WindowGlobal::connection, WindowGlobal::window,
                                 WindowGlobal::wm_protocols, 1, protocols );
+
+    xcb_map_window( connection, WindowGlobal::window );
     
     if ((flags & ae3d::WindowCreateFlags::Fullscreen) != 0)
     {
