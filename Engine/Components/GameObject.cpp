@@ -36,6 +36,11 @@ ae3d::GameObject::~GameObject()
 
 GameObject& ae3d::GameObject::operator=( const GameObject& go )
 {
+    if (&go == this)
+    {
+        return *this;
+    }
+    
     name = go.name;
     isEnabled = go.isEnabled;
     layer = go.layer;
