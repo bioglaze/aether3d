@@ -1,6 +1,7 @@
 // This is an independent project of an individual developer. Dear PVS-Studio, please check it.
 // PVS-Studio Static Code Analyzer for C, C++, C#, and Java: http://www.viva64.com
 #include "../common.hpp"
+#include <stdlib.h>
 #include <cmath>
 #include <fstream>
 #include <map>
@@ -39,6 +40,7 @@ void ConvertIndices()
             vertGlobalLocal[ face.vInd[ 2 ] ] > 65535)
         {
             std::cerr << "More than 65535 vertices in a mesh, overflow!" << std::endl;
+            exit( 1 );
         }
         
         face.vInd[ 0 ] = vertGlobalLocal[ face.vInd[ 0 ] ];
@@ -97,12 +99,15 @@ void LoadObj( const std::string& path )
     std::vector< TexCoord > tcoord;
 
     // Reads all vertices, normals and texture coordinates to a vector.
-    while (!ifs.eof())
+    while (getline( ifs, line ))
     {
-        getline( ifs, line );
         stm.clear();
         stm.str( line );
-        stm >> preamble;
+
+        if (!(stm >> preamble))
+        {
+            continue;
+        }
 
         if (preamble == "s")
         {
@@ -138,7 +143,7 @@ void LoadObj( const std::string& path )
     
     if (vnormal.empty())
     {
-        std::cout << std::endl << "Warning: The file doesn't contain normals. Generating..." << std::endl;
+        std::cout << std::endl << "Warning: The file doesn't contain normals." << std::endl;
     }
 
     ifs.open( path.c_str() );
@@ -149,15 +154,8 @@ void LoadObj( const std::string& path )
     std::cout << "Reading meshes." << std::endl;
     
     // Reads meshes.
-    while (!ifs.eof())
+    while (getline( ifs, line ))
     {
-        getline( ifs, line );
-
-        if (ifs.eof())
-        {
-            break;
-        }
-
         stm.clear();
         stm.str(line);
 
@@ -203,7 +201,7 @@ void LoadObj( const std::string& path )
             // Relative indexing.
             if (va < 0)
             {
-                va = (int)gMeshes.back().vertex.size() - va;
+                va = (int)vertex.size() + va + 1;
             }
             
             // Didn't find the index in index conversion map, so add it.
@@ -223,6 +221,12 @@ void LoadObj( const std::string& path )
                 stm.unget();
 
                 stm >> vb;
+
+                if (vb < 0)
+                {
+                    vb = (int)vertex.size() + vb + 1;
+                }
+
                 face.vInd[1] = vb - 1;
 
                 // Didn't find the index in index conversion map, so add it.
@@ -251,7 +255,7 @@ void LoadObj( const std::string& path )
             // FIXME: should this be inside if() below?
             if (ta < 0)
             {
-                ta = (int)gMeshes.back().tcoord.size() - ta;
+                ta = (int)tcoord.size() + ta + 1;
             }
 
             if (!stm.fail())
@@ -283,7 +287,7 @@ void LoadObj( const std::string& path )
                 {
                     if (na < 0)
                     {
-                        na = (int)gMeshes.back().vnormal.size() - na;
+                        na = (int)vnormal.size() - na;
                     }
                     
                     hasVNormals = true;
@@ -305,7 +309,7 @@ void LoadObj( const std::string& path )
             stm >> vb;
             if (vb < 0)
             {
-                vb = (int)gMeshes.back().vertex.size() - vb;
+                vb = (int)vertex.size() + vb + 1;
             }
 
             // Didn't find the index in index conversion map, so add it.
@@ -325,7 +329,7 @@ void LoadObj( const std::string& path )
                 stm >> tb;
                 if (tb < 0)
                 {
-                    tb = (int)gMeshes.back().tcoord.size() - tb;
+                    tb = (int)gMeshes.back().tcoord.size() + tb + 1;
                 }
 
                 // Didn't find the index in index conversion map, so add it.
@@ -350,7 +354,7 @@ void LoadObj( const std::string& path )
                 stm >> nb;
                 if (nb < 0)
                 {
-                    nb = (int)gMeshes.back().vnormal.size() - nb;
+                    nb = (int)vnormal.size() + nb + 1;
                 }
 
                 // Didn't find the index in index conversion map, so add it.
@@ -367,7 +371,7 @@ void LoadObj( const std::string& path )
             stm >> vc;
             if (vc < 0)
             {
-                vc = (int)gMeshes.back().vertex.size() - vc;
+                vc = (int)vertex.size() + vc + 1;
             }
 
             // Didn't find the index in index conversion map, so add it.
@@ -387,7 +391,7 @@ void LoadObj( const std::string& path )
                 stm >> tc;
                 if (tc < 0)
                 {
-                    tc = (int)gMeshes.back().tcoord.size() - tc;
+                    tc = (int)tcoord.size() + tc + 1;
                 }
 
                 // Didn't find the index in index conversion map, so add it.
@@ -412,7 +416,7 @@ void LoadObj( const std::string& path )
                 stm >> nc;
                 if (nc < 0)
                 {
-                    nc = (int)gMeshes.back().vnormal.size() - nc;
+                    nc = (int)vnormal.size() + nc + 1;
                 }
 
                 // Didn't find the index in index conversion map, so add it.
@@ -433,7 +437,7 @@ void LoadObj( const std::string& path )
             {
                 if (vd < 0)
                 {
-                    vd = (int)gMeshes.back().vertex.size() - vd;
+                    vd = (int)vertex.size() + vd + 1;
                 }
 
                 // Didn't find the index in index conversion map, so add it.
@@ -461,7 +465,7 @@ void LoadObj( const std::string& path )
                     stm >> td;
                     if (td < 0)
                     {
-                        td = (int)gMeshes.back().tcoord.size() - td;
+                        td = (int)tcoord.size() + td + 1;
                     }
 
                     // Didn't find the index in index conversion map, so add it.
@@ -486,7 +490,7 @@ void LoadObj( const std::string& path )
                     stm >> nd;
                     if (nd < 0)
                     {
-                        nd = (int)gMeshes.back().vnormal.size() - nd;
+                        nd = (int)vnormal.size() + nd + 1;
                     }
 
                     // Didn't find the index in index conversion map, so add it.
