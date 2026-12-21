@@ -176,6 +176,8 @@ void CSMain( uint3 globalIdx : SV_DispatchThreadID, uint3 localIdx : SV_GroupThr
     uint uNumPointLightsInThisTile = ldsLightIdxCounter;
     uint numSpotLights = (numLights & 0xFFFF0000u) >> 16;
 
+    GroupMemoryBarrierWithGroupSync();
+    
     for (uint j = 0; j < numSpotLights; j += NUM_THREADS_PER_TILE)
     {
         uint jl = localIdxFlattened + j;
@@ -191,7 +193,7 @@ void CSMain( uint3 globalIdx : SV_DispatchThreadID, uint3 localIdx : SV_GroupThr
 #if USE_MINMAX_Z
             if (-center.z - minZ < radius && center.z - maxZ < radius)
 #else
-            // Nothing to do here
+            if (center.z < radius)
 #endif
             {
                 if ((GetSignedDistanceFromPlane( center.xyz, frustumEqn[ 0 ] ) < radius) &&
