@@ -166,6 +166,8 @@ kernel void light_culler(texture2d<float, access::read> depthNormalsTexture [[te
     // Spot lights.
     int numSpotLights = (uniforms.numLights & 0xFFFF0000u) >> 16;
 
+    threadgroup_barrier( mem_flags::mem_threadgroup );
+    
     for (int i = 0; i < numSpotLights; i += NUM_THREADS_PER_TILE)
     {
         int il = localIdxFlattened + i;
