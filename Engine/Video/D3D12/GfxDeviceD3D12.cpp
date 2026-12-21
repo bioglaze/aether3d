@@ -357,10 +357,13 @@ void GpuCrashHandler()
                     ae3d::System::Print( "Command: %s\n", BreadcrumbOpToString( node->pCommandHistory[ i ] ) );
                 }
 
+                if (node->pLastBreadcrumbValue && *node->pLastBreadcrumbValue < node->BreadcrumbCount)
+                {
+                    ae3d::System::Print( "command: %s\n", BreadcrumbOpToString( node->pCommandHistory[ *node->pLastBreadcrumbValue ] ) );
+                }
+
                 node = node->pNext;
             }
-
-            ae3d::System::Print( "Last command: %s\n", BreadcrumbOpToString( output.pHeadAutoBreadcrumbNode->pCommandHistory[ *output.pHeadAutoBreadcrumbNode->pLastBreadcrumbValue ] ) );
         }
 
         D3D12_DRED_PAGE_FAULT_OUTPUT1 pageFaultOutput;
@@ -1510,6 +1513,7 @@ void ae3d::GfxDevice::Draw( VertexBuffer& vertexBuffer, int startFace, int endFa
         {
             foundKey = true;
             keyIndex = psoIndex;
+            break;
         }
     }
 
