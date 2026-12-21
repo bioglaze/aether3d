@@ -34,6 +34,20 @@ float GetFloatAnisotropy( ae3d::Anisotropy anisotropy );
 extern ae3d::Renderer renderer;
 constexpr int RESOURCE_BINDING_COUNT = 15;
 
+std::string utf8Encode( const std::wstring& wstr )
+{
+    if (wstr.empty())
+    {
+        return std::string();
+    }
+
+    int size_needed = WideCharToMultiByte( CP_UTF8, 0, &wstr[ 0 ], (int)wstr.size(), nullptr, 0, nullptr, nullptr );
+    std::string strTo( size_needed, 0 );
+    WideCharToMultiByte( CP_UTF8, 0, &wstr[ 0 ], (int)wstr.size(), &strTo[ 0 ], size_needed, nullptr, nullptr );
+
+    return strTo;
+}
+
 namespace WindowGlobal
 {
     extern HWND hwnd;
@@ -300,9 +314,17 @@ void GpuCrashHandler()
     {
         ae3d::System::Print( "DXGI_ERROR_INVALID_CALL\n" );
     }
+    else if (removeReason == DXGI_ERROR_DRIVER_INTERNAL_ERROR)
+    {
+        ae3d::System::Print( "DXGI_ERROR_DRIVER_INTERNAL_ERROR\n" );
+    }
+    else if (removeReason == DXGI_ERROR_DEVICE_REMOVED)
+    {
+        ae3d::System::Print( "DXGI_ERROR_DEVICE_REMOVED\n" );
+    }
     else
     {
-        ae3d::System::Print( "Unhandled code %lu\n", removeReason );
+        ae3d::System::Print( "Unhandled code 0x%08lX\n", removeReason );
     }
 
     ID3D12DeviceRemovedExtendedData1* dred;
@@ -317,10 +339,12 @@ void GpuCrashHandler()
         {
             ae3d::System::Print( "BreadcrumbContextsCount: %u\n", output.pHeadAutoBreadcrumbNode->BreadcrumbContextsCount );
             ae3d::System::Print( "BreadcrumbCount: %u\n", output.pHeadAutoBreadcrumbNode->BreadcrumbCount );
-            ae3d::System::Print( "Command Queue:\n" );
-            OutputDebugStringW( output.pHeadAutoBreadcrumbNode->pCommandQueueDebugNameW );
-            ae3d::System::Print( "Command List:\n" );
-            OutputDebugStringW( output.pHeadAutoBreadcrumbNode->pCommandListDebugNameW );
+
+            std::string queue = output.pHeadAutoBreadcrumbNode->pCommandQueueDebugNameW ? utf8Encode( output.pHeadAutoBreadcrumbNode->pCommandQueueDebugNameW ) : std::string( "<unnamed>" );
+            ae3d::System::Print( "Command Queue: %s\n", queue.c_str() );
+
+            std::string cmdList = output.pHeadAutoBreadcrumbNode->pCommandListDebugNameW ? utf8Encode( output.pHeadAutoBreadcrumbNode->pCommandListDebugNameW ) : std::string( "<unnamed>" );
+            ae3d::System::Print( "Command List: %s\n", cmdList.c_str() );
 
             const D3D12_AUTO_BREADCRUMB_NODE1* node = output.pHeadAutoBreadcrumbNode;
             
@@ -346,7 +370,7 @@ void GpuCrashHandler()
         {
             if (pageFaultOutput.PageFaultVA != 0)
             {
-                ae3d::System::Print( "Page Fault, VA: %llu\n", pageFaultOutput.PageFaultVA );
+                ae3d::System::Print( "Page Fault, VA: 0x%llX\n", pageFaultOutput.PageFaultVA );
             }
 
             const D3D12_DRED_ALLOCATION_NODE1* freedNode = pageFaultOutput.pHeadRecentFreedAllocationNode;
@@ -358,8 +382,8 @@ void GpuCrashHandler()
 
             while (freedNode != nullptr)
             {
-                ae3d::System::Print( "%s\n", GpuAllocationType( freedNode->AllocationType ) );
-                OutputDebugStringW( freedNode->ObjectNameW );
+                std::string name = freedNode->ObjectNameW ? utf8Encode( freedNode->ObjectNameW ) : std::string( "<unnamed>" );
+                ae3d::System::Print( "%s: %s\n", GpuAllocationType( freedNode->AllocationType ), name.c_str() );
                 freedNode = freedNode->pNext;
             }
 
@@ -372,8 +396,8 @@ void GpuCrashHandler()
 
             while (allocatedNode != nullptr)
             {
-                ae3d::System::Print( "%s\n", GpuAllocationType( allocatedNode->AllocationType ) );
-                OutputDebugStringW( allocatedNode->ObjectNameW );
+                std::string name = allocatedNode->ObjectNameW ? utf8Encode( allocatedNode->ObjectNameW ) : std::string( "<unnamed>" );
+                ae3d::System::Print( "%s: %s\n", GpuAllocationType( allocatedNode->AllocationType ) );
                 allocatedNode = allocatedNode->pNext;
             }
         }
@@ -523,6 +547,7 @@ void WaitForPreviousFrame()
     else if (completedValue == UINT64_MAX)
     {
         GpuCrashHandler();
+        ae3d::System::Assert( false, "GPU hang" );
     }
 }
 
@@ -1818,12 +1843,6 @@ void ae3d::GfxDevice::Present()
             GpuCrashHandler();
 
             ae3d::System::Assert( false, "Present failed. Reason: device reset." );
-        }
-        else if (hr == DXGI_ERROR_DEVICE_HUNG)
-        {
-            GpuCrashHandler();
-
-            ae3d::System::Assert( false, "Present failed. Reason: device hung." );
         }
         else
         {
