@@ -94,5 +94,12 @@ fragment float4 moments_alphatest_fragment( ColorInOut in [[stage_in]],
 
     float alphaTest = texture.sample( s, in.texCoords ).r;
 
-    return alphaTest > uniforms.alphaThreshold ? float4( moment1, moment2, 0.0, 0.0 ) : float4( 1, 1, 0, 0 );
+    if (alphaTest > uniforms.alphaThreshold)
+    {
+        return float4( moment1, moment2, 0.0, 0.0 );
+    }
+    else
+    {
+        discard_fragment();
+    }
 }
