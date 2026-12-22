@@ -444,6 +444,7 @@ int main()
         if (inspectorSelectedGameObject >= 0)
         {
             selectedGO = svSelectGameObjectIndex( sceneView, inspectorSelectedGameObject );
+            inspector.SetTextEditText( selectedGO->GetName() );
         }
         
         switch (inspectorCommand)
