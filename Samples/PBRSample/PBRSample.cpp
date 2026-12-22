@@ -123,6 +123,7 @@ void DrawNuklear( nk_context* ctx, nk_buffer* uiCommands, int width, int height 
     }
 
     nk_clear( ctx );
+    nk_buffer_clear( uiCommands );
 }
 
 
@@ -607,29 +608,29 @@ int main()
 
 #ifdef TEST_BLOOM
         blurTex.SetLayout( TextureLayout::General );
-        downsampleAndThresholdShader.SetRenderTexture( 0, &cameraTex );
-        downsampleAndThresholdShader.SetTexture2D( 11, &blurTex );
+        downsampleAndThresholdShader.SetRenderTexture( &cameraTex, 0 );
+        downsampleAndThresholdShader.SetTexture2D( &blurTex, 11 );
         downsampleAndThresholdShader.Begin();
-        downsampleAndThresholdShader.Dispatch( width / 16, height / 16, 1 );
+        downsampleAndThresholdShader.Dispatch( width / 16, height / 16, 1, "dispatch" );
         downsampleAndThresholdShader.End();
 
         blurTex.SetLayout( TextureLayout::ShaderRead );
 
-        blurShader.SetTexture2D( 0, &blurTex );
-        blurShader.SetTexture2D( 11, &bloomTex );
+        blurShader.SetTexture2D( &blurTex, 0 );
+        blurShader.SetTexture2D( &bloomTex, 11 );
         blurShader.SetUniform( ComputeShader::UniformName::TilesZW, 1, 0 );
         blurShader.Begin();
-        blurShader.Dispatch( width / 16, height / 16, 1 );
+        blurShader.Dispatch( width / 16, height / 16, 1, "dispatch" );
         blurShader.End();
 
         blurShader.Begin();
 
         blurTex.SetLayout( TextureLayout::General );
         bloomTex.SetLayout( TextureLayout::ShaderRead );
-        blurShader.SetTexture2D( 0, &bloomTex );
-        blurShader.SetTexture2D( 11, &blurTex );
+        blurShader.SetTexture2D( &bloomTex, 0 );
+        blurShader.SetTexture2D( &blurTex, 11 );
         blurShader.SetUniform( ComputeShader::UniformName::TilesZW, 0, 1 );
-        blurShader.Dispatch( width / 16, height / 16, 1 );
+        blurShader.Dispatch( width / 16, height / 16, 1, "dispatch");
         blurShader.End();
 
         blurTex.SetLayout( TextureLayout::ShaderRead );
