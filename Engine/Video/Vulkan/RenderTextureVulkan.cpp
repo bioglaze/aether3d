@@ -25,6 +25,7 @@ namespace GfxDeviceGlobal
     extern VkSampleCountFlagBits msaaSampleBits;
     extern VkQueue graphicsQueue;
     extern VkPhysicalDevice physicalDevice;
+    extern VkPipeline cachedPSO;
 }
 
 namespace RenderTextureGlobal
@@ -231,6 +232,8 @@ void ae3d::RenderTexture::ResolveTo( RenderTexture* target )
     AE3D_CHECK_VULKAN( err, "vkQueueWaitIdle" );
 
     GfxDevice::BeginRenderPassAndCommandBuffer();
+
+    GfxDeviceGlobal::cachedPSO = VK_NULL_HANDLE;
 }
 
 void ae3d::RenderTexture::Create2D( int aWidth, int aHeight, DataType aDataType, TextureWrap aWrap, TextureFilter aFilter, const char* debugName, bool isMultisampled, UavFlag aUavFlag )
