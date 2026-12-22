@@ -92,7 +92,7 @@ void DrawNuklear( nk_context* ctx, nk_buffer* uiCommands, int width, int height 
 #endif
                         (int)(cmd->clip_rect.w),
                         (int)(cmd->clip_rect.h),
-                        cmd->elem_count, uiTextures[ 0/*cmd->texture.id*/ ], offset, width, height );
+                        cmd->elem_count / 3, uiTextures[ 0/*cmd->texture.id*/ ], offset, width, height );
         offset += cmd->elem_count / 3;
     }
 
