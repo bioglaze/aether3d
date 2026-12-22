@@ -392,7 +392,7 @@ int main()
             }
             else if (event.type == WindowEventType::MouseWheelScrollDown || event.type == WindowEventType::MouseWheelScrollUp)
             {
-                inspector.HandleMouseScroll( event.mouseY );
+                inspector.HandleMouseScroll( event.mouseWheel );
                 moveDir += Vec3( 0, 0, event.mouseWheel );
             }
             else if (event.type == WindowEventType::GamePadLeftThumbState)
