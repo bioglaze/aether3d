@@ -121,19 +121,19 @@ void LoadObj( const std::string& path )
         }
         else if (preamble == "v")
         {
-            float x, y, z;
+            float x = 0, y = 0, z = 0;
             stm >> x >> y >> z;
             vertex.push_back( Vec3( x, y, z ) );
         }
         else if (preamble == "vn")
         {
-            float xn, yn, zn;
+            float xn = 0, yn = 0, zn = 0;
             stm >> xn >> yn >> zn;
             vnormal.push_back( Vec3( xn, yn, zn ) );
         }
         else if (preamble == "vt")
         {
-            float u, v;
+            float u = 0, v = 0;
             stm >> u >> v;
             tcoord.push_back( TexCoord( u, 1.0f - v ) );
         }
@@ -147,7 +147,7 @@ void LoadObj( const std::string& path )
     }
 
     ifs.open( path.c_str() );
-    ifs.seekg( std::ios_base::beg );
+    ifs.seekg( 0 );
 
     hasVNormals = !vnormal.empty();
 
@@ -237,9 +237,15 @@ void LoadObj( const std::string& path )
                 }
                 
                 stm >> vc;
+
+                if (vc < 0)
+                {
+                    vc = (int)vertex.size() + vc + 1;
+                }
+
                 face.vInd[ 2 ] = vc - 1;
 
-                if (vertGlobalLocal.find( vc - 1) == vertGlobalLocal.end())
+                if (vertGlobalLocal.find( vc - 1 ) == vertGlobalLocal.end())
                 {
                     gMeshes.back().vertex.push_back( vertex[vc-1] );
                     vertGlobalLocal[ vc - 1 ] = (int)gMeshes.back().vertex.size() - 1;
@@ -252,7 +258,6 @@ void LoadObj( const std::string& path )
             // Determines the presence of texture coordinates.
             stm >> ta;
             
-            // FIXME: should this be inside if() below?
             if (ta < 0)
             {
                 ta = (int)tcoord.size() + ta + 1;
@@ -287,7 +292,7 @@ void LoadObj( const std::string& path )
                 {
                     if (na < 0)
                     {
-                        na = (int)vnormal.size() - na;
+                        na = (int)vnormal.size() + na + 1;
                     }
                     
                     hasVNormals = true;
@@ -329,7 +334,7 @@ void LoadObj( const std::string& path )
                 stm >> tb;
                 if (tb < 0)
                 {
-                    tb = (int)gMeshes.back().tcoord.size() + tb + 1;
+                    tb = (int)tcoord.size() + tb + 1;
                 }
 
                 // Didn't find the index in index conversion map, so add it.
