@@ -270,6 +270,7 @@ const char* GpuAllocationType( D3D12_DRED_ALLOCATION_TYPE type )
     if (type == D3D12_DRED_ALLOCATION_TYPE_HEAP) return "HEAP";
     if (type == D3D12_DRED_ALLOCATION_TYPE_QUERY_HEAP) return "QUERY_HEAP";
     if (type == D3D12_DRED_ALLOCATION_TYPE_PIPELINE_STATE) return "PIPELINE_STATE";
+    if (type == D3D12_DRED_ALLOCATION_TYPE_FENCE) return "FENCE";
     return "UNKNOWN";
 }
 
@@ -300,33 +301,6 @@ const char* BreadcrumbOpToString( D3D12_AUTO_BREADCRUMB_OP op )
 
 void GpuCrashHandler()
 {
-    HRESULT removeReason = GfxDeviceGlobal::device->GetDeviceRemovedReason();
-
-    if (removeReason == DXGI_ERROR_DEVICE_HUNG)
-    {
-        ae3d::System::Print( "DXGI_ERROR_DEVICE_HUNG\n" );
-    }
-    else if (removeReason == DXGI_ERROR_DEVICE_RESET)
-    {
-        ae3d::System::Print( "DXGI_ERROR_DEVICE_RESET\n" );
-    }
-    else if (removeReason == DXGI_ERROR_INVALID_CALL)
-    {
-        ae3d::System::Print( "DXGI_ERROR_INVALID_CALL\n" );
-    }
-    else if (removeReason == DXGI_ERROR_DRIVER_INTERNAL_ERROR)
-    {
-        ae3d::System::Print( "DXGI_ERROR_DRIVER_INTERNAL_ERROR\n" );
-    }
-    else if (removeReason == DXGI_ERROR_DEVICE_REMOVED)
-    {
-        ae3d::System::Print( "DXGI_ERROR_DEVICE_REMOVED\n" );
-    }
-    else
-    {
-        ae3d::System::Print( "Unhandled code 0x%08lX\n", removeReason );
-    }
-
     ID3D12DeviceRemovedExtendedData1* dred;
     HRESULT hr = GfxDeviceGlobal::device->QueryInterface( &dred );
     
@@ -359,7 +333,7 @@ void GpuCrashHandler()
 
                 if (node->pLastBreadcrumbValue && *node->pLastBreadcrumbValue < node->BreadcrumbCount)
                 {
-                    ae3d::System::Print( "command: %s\n", BreadcrumbOpToString( node->pCommandHistory[ *node->pLastBreadcrumbValue ] ) );
+                    ae3d::System::Print( "First incomplete command: %s\n", BreadcrumbOpToString( node->pCommandHistory[ *node->pLastBreadcrumbValue ] ) );
                 }
 
                 node = node->pNext;
@@ -400,10 +374,37 @@ void GpuCrashHandler()
             while (allocatedNode != nullptr)
             {
                 std::string name = allocatedNode->ObjectNameW ? utf8Encode( allocatedNode->ObjectNameW ) : std::string( "<unnamed>" );
-                ae3d::System::Print( "%s: %s\n", GpuAllocationType( allocatedNode->AllocationType ) );
+                ae3d::System::Print( "%s: %s\n", GpuAllocationType( allocatedNode->AllocationType ), name.c_str() );
                 allocatedNode = allocatedNode->pNext;
             }
         }
+    }
+
+    HRESULT removeReason = GfxDeviceGlobal::device->GetDeviceRemovedReason();
+
+    if (removeReason == DXGI_ERROR_DEVICE_HUNG)
+    {
+        ae3d::System::Print( "DXGI_ERROR_DEVICE_HUNG\n" );
+    }
+    else if (removeReason == DXGI_ERROR_DEVICE_RESET)
+    {
+        ae3d::System::Print( "DXGI_ERROR_DEVICE_RESET\n" );
+    }
+    else if (removeReason == DXGI_ERROR_INVALID_CALL)
+    {
+        ae3d::System::Print( "DXGI_ERROR_INVALID_CALL\n" );
+    }
+    else if (removeReason == DXGI_ERROR_DRIVER_INTERNAL_ERROR)
+    {
+        ae3d::System::Print( "DXGI_ERROR_DRIVER_INTERNAL_ERROR\n" );
+    }
+    else if (removeReason == DXGI_ERROR_DEVICE_REMOVED)
+    {
+        ae3d::System::Print( "DXGI_ERROR_DEVICE_REMOVED\n" );
+    }
+    else
+    {
+        ae3d::System::Print( "Unhandled code 0x%08lX\n", removeReason );
     }
 }
 
@@ -536,7 +537,7 @@ void WaitForPreviousFrame()
     ++GfxDeviceGlobal::fenceValue;
     Statistics::IncFenceCalls();
 
-    const UINT64 completedValue = GfxDeviceGlobal::fence->GetCompletedValue();
+    UINT64 completedValue = GfxDeviceGlobal::fence->GetCompletedValue();
 
     if (completedValue < fenceValue)
     {
@@ -546,6 +547,12 @@ void WaitForPreviousFrame()
         const DWORD res = WaitForSingleObject( GfxDeviceGlobal::fenceEvent, INFINITE );
         ae3d::System::Assert( res != WAIT_FAILED, "WaitForPreviousFrame failed!" );
         Statistics::EndWaitForPreviousFrameProfiling();
+
+        completedValue = GfxDeviceGlobal::fence->GetCompletedValue();
+        if (completedValue == UINT64_MAX)
+        {
+            GpuCrashHandler();
+        }
     }
     else if (completedValue == UINT64_MAX)
     {
@@ -1850,6 +1857,7 @@ void ae3d::GfxDevice::Present()
         }
         else
         {
+            GpuCrashHandler();
             ae3d::System::Assert( false, "Present failed. Reason: unknown." );
         }
     }
