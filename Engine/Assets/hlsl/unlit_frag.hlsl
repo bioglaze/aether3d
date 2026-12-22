@@ -30,7 +30,7 @@ float VSM( float depth, float4 projCoord )
 
     float2 moments = shadowTex.SampleLevel( sLinear, uv, 0 ).rg;
 
-    float variance = max( moments.y - moments.x * moments.x, -0.001f );
+    float variance = max( moments.y - moments.x * moments.x, 1e-5f );
 
     float delta = depth - moments.x;
     float p = smoothstep( depth - 0.01f, depth, moments.x );
