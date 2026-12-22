@@ -97,6 +97,7 @@ void DrawNuklear( nk_context* ctx, nk_buffer* uiCommands, int width, int height 
     }
 
     nk_clear( ctx );
+    nk_buffer_clear( uiCommands );
 }
 
 int main()
@@ -178,11 +179,11 @@ int main()
                 {
                     quit = true;
                 }
-                else if (keyCode == KeyCode::A)
+                else if (keyCode == KeyCode::A && event.type == WindowEventType::KeyDown)
                 {
                     nk_input_char( &ctx, 'a' );
                 }
-                else if (keyCode == KeyCode::K)
+                else if (keyCode == KeyCode::K && event.type == WindowEventType::KeyDown)
                 {
                     nk_input_char( &ctx, 'k' );
                 }
