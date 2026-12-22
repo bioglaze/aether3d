@@ -36,7 +36,7 @@ constexpr bool TestMSAA = false;
 constexpr bool TestRenderTexture2D = false;
 constexpr bool TestRenderTextureCube = false;
 constexpr bool TestShadowsDir = false;
-constexpr bool TestShadowsSpot = false;
+constexpr bool TestShadowsSpot = true;
 constexpr bool TestShadowsPoint = false;
 constexpr bool TestForwardPlus = false;
 constexpr bool TestBloom = false;
@@ -413,8 +413,8 @@ void InitShaders()
         ae3d::FileSystem::FileContents( "shaders/Standard_skin_vert.spv" ), ae3d::FileSystem::FileContents( "shaders/Standard_frag.spv" ) );
 
     standardSkinShadowShader.Load( "standard_skin_vertex", "standard_fragment",
-        ae3d::FileSystem::FileContents( "shaders/Standard_skin_vert.obj" ), ae3d::FileSystem::FileContents( "shaders/Standard_frag.obj" ),
-        ae3d::FileSystem::FileContents( "shaders/Standard_skin_vert.spv" ), ae3d::FileSystem::FileContents( "shaders/Standard_frag.spv" ) );
+        ae3d::FileSystem::FileContents( "shaders/Standard_skin_vert.obj" ), ae3d::FileSystem::FileContents( "shaders/Standard_frag_shadow.obj" ),
+        ae3d::FileSystem::FileContents( "shaders/Standard_skin_vert.spv" ), ae3d::FileSystem::FileContents( "shaders/Standard_frag_shadow.spv" ) );
 }
 
 void InitRenderTextures( int width, int height )
