@@ -117,7 +117,7 @@ void ae3d::RenderTexture::Create2D( int aWidth, int aHeight, DataType aDataType,
                                                       height:height
                                                    mipmapped:NO];
     textureDescriptor.usage = MTLTextureUsageRenderTarget | MTLTextureUsageShaderRead;
-    //textureDescriptor.sampleCount = isMultisampled ? 4 : 1;
+    textureDescriptor.sampleCount = isMultisampled ? 4 : 1;
     
     if (uavFlag == RenderTexture::UavFlag::Enabled || uavFlag == RenderTexture::UavFlag::EnabledAlsoDepth)
     {

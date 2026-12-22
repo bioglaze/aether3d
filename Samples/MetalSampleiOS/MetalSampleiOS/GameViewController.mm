@@ -54,7 +54,7 @@ pcg32_random_t rng;
 
 int Random100()
 {
-    return pcg32_random_r( &rng );
+    return pcg32_random_r( &rng ) % 100;
 }
 
 struct MyTouch
