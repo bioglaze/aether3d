@@ -69,7 +69,7 @@ void sceneRenderFunc( int eye )
 int main()
 {
     constexpr bool testBloom = false;
-    constexpr bool testMSAA = true;
+    constexpr bool testMSAA = false;
     
     bool fullScreen = false;
 
@@ -526,7 +526,7 @@ int main()
             blurShader.End();
 
             blurTex.SetLayout( TextureLayout::ShaderRead );
-            System::Draw( &cameraTex, 0, 0, width, height, width, height, Vec4( 1, 1, 1, 1 ), System::BlendMode::Off );
+            System::Draw( testMSAA ? &resolvedTex : &cameraTex, 0, 0, width, height, width, height, Vec4( 1, 1, 1, 1 ), System::BlendMode::Off );
             System::Draw( &blurTex, 0, 0, width, height, width, height, Vec4( 1, 1, 1, 0.5f ), System::BlendMode::Additive );
             System::Draw( &camera2dTex, 0, 0, width, height, width, height, Vec4( 1, 1, 1, 1 ), System::BlendMode::Alpha );
             bloomTex.SetLayout( TextureLayout::General );
