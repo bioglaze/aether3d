@@ -81,6 +81,18 @@ void AddUniqueInstance( Mesh* mesh )
     }
 }
 
+void RemoveUniqueInstance( Mesh* mesh )
+{
+    for (std::size_t i = 0; i < gMeshInstances.size(); ++i)
+    {
+        if (gMeshInstances[ i ] == mesh)
+        {
+            gMeshInstances.erase( std::begin( gMeshInstances ) + i );
+            return;
+        }
+    }
+}
+
 void MeshReload( const std::string& path )
 {
     // Invalidates cache
@@ -109,6 +121,7 @@ ae3d::Mesh::Mesh()
 
 ae3d::Mesh::~Mesh()
 {
+    RemoveUniqueInstance( this );
     reinterpret_cast< Impl* >(&_storage)->~Impl();
 }
 
