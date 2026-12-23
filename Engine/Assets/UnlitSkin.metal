@@ -44,7 +44,7 @@ vertex ColorInOut unlit_skin_vertex(Vertex vert [[stage_in]],
     out.color = half4( vert.color );
     out.texCoords = vert.texcoord;
     out.tintColor = float4( 1, 1, 1, 1 );
-    out.projCoord = uniforms.localToShadowClip * in_position;
+    out.projCoord = uniforms.localToShadowClip * position2;
     return out;
 }
 
