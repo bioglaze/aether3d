@@ -23,6 +23,12 @@ float ssaoInternal( float3x3 kernelBasis, float3 originPos, float radius, consta
         offset.xy = offset.xy * 0.5f + 0.5f; // scale/bias to texcoords
         offset.y = 1 - offset.y;
         
+        int2 texel = int2( offset.xy * float2( depthWidth, depthHeight ) );
+        if (any( texel < 0 ) || any( texel >= int2( depthWidth, depthHeight ) ) )
+        {
+            continue;
+        }
+
         float sampleDepth = -depthNormalsTexture.read( uint2( offset.xy * float2( depthWidth, depthHeight ) ), 0 ).r;
 
         float diff = abs( originPos.z - sampleDepth );
