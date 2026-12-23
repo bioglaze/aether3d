@@ -41,7 +41,7 @@ void ae3d::SpotLightComponent::SetConeAngle( float degrees )
 {
     coneAngle = degrees;
 
-    if (coneAngle < 0 || coneAngle > 180)
+    if (coneAngle < 0 || coneAngle >= 180)
     {
         coneAngle = 35;
     }
