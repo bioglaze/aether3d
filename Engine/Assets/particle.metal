@@ -28,10 +28,15 @@ float rand_1_05( float2 uv )
 kernel void particle_simulation(
                   constant Uniforms& uniforms [[ buffer(0) ]],
                   device Particle* particleBufferOut [[ buffer(1) ]],
-                  ushort2 gid [[thread_position_in_grid]],
+                  uint2 gid [[thread_position_in_grid]],
                   ushort2 tid [[thread_position_in_threadgroup]],
                   ushort2 dtid [[threadgroup_position_in_grid]])
 {
+    if (gid.x >= (uint)uniforms.particleCount)
+    {
+        return;
+    }
+    
     float2 uv = (float2)gid.xy;
     float x = rand_1_05( uv );
     float4 position = float4( x * 8 * sin( gid.x * 20 + uniforms.timeStamp ), gid.x % 20, x * 8 * cos( gid.x * 20 + uniforms.timeStamp ), 1 );
@@ -94,7 +99,10 @@ kernel void particle_cull(
             particles[ il ].clipPosition.y > globalIdx.y - sizePad - TILE_RES && particles[ il ].clipPosition.y < globalIdx.y + TILE_RES + sizePad)
         {
             uint dstIdx = atomic_fetch_add_explicit( &ldsParticleIdxCounter, 1, memory_order::memory_order_relaxed );
-            ldsParticlesIdx[ dstIdx ] = il;
+            if (dstIdx < MAX_NUM_PARTICLES_PER_TILE)
+            {
+                ldsParticlesIdx[ dstIdx ] = il;
+            }
         }
     }
 
