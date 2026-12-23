@@ -53,7 +53,7 @@ void ae3d::RenderTexture::MakeCpuReadable( const char* debugName )
                                                    mipmapped:NO];
     textureDescriptor.usage = MTLTextureUsageRenderTarget | MTLTextureUsageShaderRead;
 
-    if (uavFlag == RenderTexture::UavFlag::Enabled)
+    if (uavFlag == RenderTexture::UavFlag::Enabled || uavFlag == RenderTexture::UavFlag::EnabledAlsoDepth)
     {
         textureDescriptor.usage |= MTLTextureUsageShaderWrite;
     }
