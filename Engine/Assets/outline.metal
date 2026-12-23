@@ -5,7 +5,7 @@
 using namespace metal;
 #include "MetalCommon.h"
 
-constexpr sampler sLinear( coord::normalized, address::repeat, filter::linear );
+constexpr sampler sLinear( coord::normalized, address::clamp_to_edge, filter::linear );
 
 kernel void outline(texture2d<float, access::sample> colorTexture [[texture(0)]],
                   texture2d<float, access::write> outlineTexture [[texture(1)]],
