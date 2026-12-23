@@ -755,7 +755,7 @@ void ae3d::GfxDevice::Draw( VertexBuffer& vertexBuffer, int startIndex, int endI
     viewport.zfar = 1;
     [renderEncoder setViewport:viewport];
     
-    const bool isStandard = shader.GetMetalVertexShaderName() == "standard_vertex";
+    const bool isStandard = shader.GetMetalVertexShaderName() == "standard_vertex" || shader.GetMetalVertexShaderName() == "standard_skin_vertex";
     
     if (isStandard)
     {
