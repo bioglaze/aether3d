@@ -172,6 +172,15 @@ float4 main( PS_INPUT input ) : SV_Target
     const float3 dirColor = Fd + Fr;
     accumDiffuseAndSpecular.rgb *= dirColor * dotNL;
 
+#if defined( ENABLE_SHADOWS ) || defined( ENABLE_SHADOWS_POINT )
+    float depth = input.projCoord.z / input.projCoord.w;
+    float shadow = max( minAmbient, VSM( depth, input.projCoord ) );
+    if (lightType == 0) // directional
+    {
+        accumDiffuseAndSpecular.rgb *= shadow;
+    }
+#endif
+
     //[loop] // Point lights
     while (nextLightIndex != LIGHT_INDEX_BUFFER_SENTINEL)
     {
@@ -268,9 +277,10 @@ float4 main( PS_INPUT input ) : SV_Target
     }
     
 #if defined( ENABLE_SHADOWS ) || defined( ENABLE_SHADOWS_POINT )
-    float depth = input.projCoord.z / input.projCoord.w;
-    float shadow = max( minAmbient, VSM( depth, input.projCoord ) );
-    accumDiffuseAndSpecular.rgb *= shadow;
+    if (lightType != 0) // spot or point
+    {
+        accumDiffuseAndSpecular.rgb *= shadow;
+    }
 #endif
 
     accumDiffuseAndSpecular.rgb = max(float3(minAmbient, minAmbient, minAmbient), accumDiffuseAndSpecular.rgb);
