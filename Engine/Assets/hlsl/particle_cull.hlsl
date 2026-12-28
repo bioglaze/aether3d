@@ -34,7 +34,7 @@ void CSMain( uint3 globalIdx : SV_DispatchThreadID, uint3 localIdx : SV_GroupThr
     for (uint i = 0; i < particleCount; i += NUM_THREADS_PER_TILE)
     {
         uint il = localIdxFlattened + i;
-        const float sizePad = particles[ il ].positionAndSize.w * 2;
+        const float sizePad = il < particleCount ? particles[ il ].positionAndSize.w * 2 : 0.0f;
 
         if (il < particleCount &&
             particles[ il ].clipPosition.w != 666 && 
@@ -43,7 +43,10 @@ void CSMain( uint3 globalIdx : SV_DispatchThreadID, uint3 localIdx : SV_GroupThr
         {
             uint dstIdx = 0;
             InterlockedAdd( ldsParticleIdxCounter, 1, dstIdx );
-            ldsParticlesIdx[ dstIdx ] = il;
+            if (dstIdx < MAX_NUM_PARTICLES_PER_TILE)
+            {
+                ldsParticlesIdx[ dstIdx ] = il;
+            }
         }
     }
 
