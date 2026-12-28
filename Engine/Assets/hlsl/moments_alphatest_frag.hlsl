@@ -18,5 +18,14 @@ float4 main( VSOutput vsOut ) : SV_Target
     
     float alphaTest = tex.Sample( sLinear, vsOut.uv ).r;
 
-    return alphaTest > alphaThreshold ? float4( moment1, moment2, 0.0f, 1.0f ) : float4( 1, 1, 0, 0 );
+    if (alphaTest > alphaThreshold)
+    {
+        return float4( moment1, moment2, 0.0f, 1.0f );
+    }
+    else
+    {
+        discard;
+    }
+    
+    return float4( 1.0f, 1.0f, 0.0f, 1.0f );
 }
