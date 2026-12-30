@@ -226,6 +226,7 @@ void Inspector::Render( unsigned width, unsigned height, GameObject* gameObject,
         {
             //nk_label( &ctx, gameObject->GetName(), NK_TEXT_LEFT );
             nk_edit_string( &ctx, NK_EDIT_FIELD, gameObjectNameField, &gameObjectNameFieldLength, 64, nk_filter_default );
+            gameObjectNameField[ gameObjectNameFieldLength ] = 0;
             gameObject->SetName( gameObjectNameField );
         }
 
