@@ -15,6 +15,12 @@ bool3 greaterThan( float3 a, float3 b )
 void CSMain( uint3 globalIdx : SV_DispatchThreadID, uint3 localIdx : SV_GroupThreadID, uint3 groupIdx : SV_GroupID )
 {
     const uint i = globalIdx.x;
+    
+    if (i >= particleCount)
+    {
+        return;
+    }
+    
     float2 uv = globalIdx.xy;
     float ra = rand_1_05( uv );
     float x = 1;
